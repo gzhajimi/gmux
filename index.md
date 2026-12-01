@@ -6,7 +6,7 @@ title: gmux — declarative workspace switcher
 
 # gmux
 
-**A declarative workspace switcher for Windows.**
+**A declarative workspace switcher for Windows and macOS.**
 Describe your multi-monitor layouts in the settings UI. Press a hotkey. Snap.
 
 ## How it works
@@ -17,13 +17,19 @@ Describe your multi-monitor layouts in the settings UI. Press a hotkey. Snap.
 
 ## Get gmux
 
-**gmux is available now on the Microsoft Store** — automatic updates, the 30-day Premium trial, no account required.
+**Windows** — Core features are free forever · 30-day Premium trial.
 
 [**Get gmux on the Microsoft Store →**](https://apps.microsoft.com/detail/9MWP3799MCLH)
 
-A **macOS** version is in preparation. [Star the repo on GitHub](https://github.com/gzhajimi/gmux) to hear when it ships.
+**macOS** — Core features are free forever · Claim a Premium trial license free of charge for a limited time.
 
-**System requirements:** Windows 10 build 17763 (1809) or later, 64-bit.
+[**Get gmux for macOS →**](https://www.ugetai.com)
+
+Claim it in the app.
+
+**Windows system requirements:** Windows 10 build 17763 (1809) or later, 64-bit.
+
+**macOS system requirements:** See the [official website](https://www.ugetai.com).
 
 ## See it in 30 seconds
 
@@ -59,7 +65,9 @@ gmux is **not** a tiling WM (yabai / komorebi), **not** snap zones (MaxTo), **no
 
 **Premium** — one-time purchase, lifetime license: unlimited bindings, unlimited profiles (home / office / travel), multi-display variants.
 
-**30-day trial** — the first time you hit a Premium feature, a dialog offers Trial / Buy / Stay free. No signup. One trial per machine.
+**Windows — 30-day Premium trial** — the first time you hit a Premium feature, a dialog offers Trial / Buy / Stay free. No signup. One trial per machine.
+
+**macOS — claim a Premium trial license free of charge for a limited time** — claim it in the app.
 
 ## Documentation
 
@@ -73,4 +81,4 @@ Bug reports, feature requests, and config questions all go through [GitHub Issue
 
 ---
 
-The gmux binary is distributed under its Microsoft Store terms. This documentation site is published under the [MIT License](LICENSE).
+The Windows version of gmux is distributed under its Microsoft Store terms. The macOS version is available from the [official website](https://www.ugetai.com). This documentation site is published under the [MIT License](LICENSE).

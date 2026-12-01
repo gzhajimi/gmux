@@ -6,7 +6,7 @@ title: gmux — 声明式工作场景切换器
 
 # gmux
 
-**Windows 上的声明式工作场景切换器。**
+**Windows 和 macOS 上的声明式工作场景切换器。**
 在图形设置界面里描述好你的多显示器布局，按一个热键，瞬间就位。
 
 ## 工作流程
@@ -17,13 +17,19 @@ title: gmux — 声明式工作场景切换器
 
 ## 获取 gmux
 
-**gmux 现已上架 Microsoft Store** —— 自动更新、30 天 Premium 试用、无需账号。
+**Windows**：基础功能永久免费 · Premium 试用 30 天。
 
 [**前往 Microsoft Store 获取 →**](https://apps.microsoft.com/detail/9MWP3799MCLH)
 
-**macOS** 版本正在准备中。[在 GitHub 给个 Star](https://github.com/gzhajimi/gmux)，上架时第一时间收到通知。
+**macOS**：基础功能永久免费 · Premium 限时免费领取试用授权。
 
-**系统要求：** Windows 10 build 17763 (1809) 及以上，64 位。
+[**前往官网获取 macOS 版 →**](https://www.ugetai.com)
+
+请在 App 内领取。
+
+**Windows 系统要求：** Windows 10 build 17763 (1809) 及以上，64 位。
+
+**macOS 系统要求：** 请参阅[官网](https://www.ugetai.com)。
 
 ## 30 秒看懂
 
@@ -59,7 +65,9 @@ gmux **不是**平铺窗口管理器（不是 yabai / komorebi），**不是** S
 
 **Premium**（一次买断、永久授权） —— 无限 binding、无限 profile（家 / 办公室 / 路上）、跨多显示器 variant。
 
-**30 天免费试用** —— 第一次触达需要 Premium 的功能时弹对话框，**不需登录账号**，一生一次。
+**Windows · 30 天 Premium 试用** —— 第一次触达需要 Premium 的功能时弹对话框，**不需登录账号**，一生一次。
+
+**macOS · Premium 限时免费领取试用授权** —— 请在 App 内领取。
 
 ## 文档
 
@@ -73,4 +81,4 @@ gmux **不是**平铺窗口管理器（不是 yabai / komorebi），**不是** S
 
 ---
 
-gmux 程序遵循 Microsoft Store 的相应许可条款。本文档站以 [MIT License](LICENSE) 发布。
+gmux Windows 版遵循 Microsoft Store 的相应许可条款。macOS 版可从[官网](https://www.ugetai.com)获取。本文档站以 [MIT License](LICENSE) 发布。

@@ -6,7 +6,7 @@ title: gmux — 宣言的なワークスペース切り替えツール
 
 # gmux
 
-**Windows 向けの宣言的なワークスペース切り替えツール。**
+**Windows と macOS 向けの宣言的なワークスペース切り替えツール。**
 マルチモニターのレイアウトを設定画面で記述し、ホットキー一つで一瞬で配置。
 
 ## 使い方
@@ -17,13 +17,19 @@ title: gmux — 宣言的なワークスペース切り替えツール
 
 ## gmux を入手
 
-**gmux は Microsoft Store で配信中** —— 自動更新、30 日間の Premium 試用、アカウント不要。
+**Windows**：基本機能は永久無料 · Premium は30日間試用。
 
 [**Microsoft Store で入手 →**](https://apps.microsoft.com/detail/9MWP3799MCLH)
 
-**macOS** 版は準備中です。[GitHub でスターを付ける](https://github.com/gzhajimi/gmux)と、リリース時にいち早く通知を受け取れます。
+**macOS**：基本機能は永久無料 · Premium の試用ライセンスを期間限定で無料で取得。
 
-**動作環境：** Windows 10 build 17763 (1809) 以降、64 ビット。
+[**macOS 版を公式サイトから入手 →**](https://www.ugetai.com)
+
+アプリ内で取得できます。
+
+**Windows の動作環境：** Windows 10 build 17763 (1809) 以降、64 ビット。
+
+**macOS の動作環境：** [公式サイト](https://www.ugetai.com)をご確認ください。
 
 ## 30 秒でわかる
 
@@ -59,7 +65,9 @@ gmux はタイル型ウィンドウマネージャー（yabai / komorebi）で�
 
 **Premium**（買い切り、永久ライセンス） —— binding 無制限、プロファイル無制限（自宅 / オフィス / 外出先）、複数ディスプレイにまたがる variant。
 
-**30 日間無料試用** —— Premium 機能に初めて触れたときにダイアログが表示されます。**ログイン不要**、1 台につき 1 回。
+**Windows · 30 日間の Premium 試用** —— Premium 機能に初めて触れたときにダイアログが表示されます。**ログイン不要**、1 台につき 1 回。
+
+**macOS · Premium の試用ライセンスを期間限定で無料で取得** —— アプリ内で取得できます。
 
 ## ドキュメント
 
@@ -73,4 +81,4 @@ gmux はタイル型ウィンドウマネージャー（yabai / komorebi）で�
 
 ---
 
-gmux 本体は Microsoft Store の利用条件のもとで配布されます。このドキュメントサイトは [MIT License](LICENSE) のもとで公開されています。
+gmux の Windows 版は Microsoft Store の利用条件のもとで配布されます。macOS 版は[公式サイト](https://www.ugetai.com)から入手できます。このドキュメントサイトは [MIT License](LICENSE) のもとで公開されています。
