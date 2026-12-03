@@ -1,15 +1,15 @@
 {
-  "version": "1.12.5",
-  "pub_date": "2026-12-03T13:43:53.150Z",
-  "notes": "gmux 1.12.5",
+  "version": "1.12.7",
+  "pub_date": "2026-12-03T15:59:27.112Z",
+  "notes": "gmux 1.12.7",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRRUpuSlpvZFZtcSthdmJmeW53VlFuWTVEYmh2UXpXckFKZytYZnc4MHlIdDVUd1czR0pjaUU3MmhrTDJ1MXgwQWxvRFJZMmkreDlSNGVReTNBUHk0dkV2RHBkSENmQkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzA1MzcyCWZpbGU6Z211eC5hcHAudGFyLmd6CXZlcnNpb246MS4xMi41CmNzaHIrRk1uT3NPZERNeHBDK05JbXZSN2R6cS9WdjB2R1hkcnd6dzBRSS9YZ1F6WGV6T1BKMncxTlR4NFRpSU1WUmw1Ny9SNVJzdDM0TDU5QUtwdUJRPT0K",
-      "url": "https://github.com/gzhajimi/gmux/releases/download/app-v1.12.5/gmux_1.12.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRRUpuSlpvZFZtcTFwblplOFRiT0pZUHpMNS9FTVpZbVhQejBFNnBDS1pqR3JDS21BNlpmZlp1SGVKRXdKeVJnQ25Od0ZkMVFsUG5kbEdSNERVTW1LdUNhWCs0MDVYWkFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzEzNTE0CWZpbGU6Z211eC5hcHAudGFyLmd6CXZlcnNpb246MS4xMi43CmYyUHUydzh6ZjdjMDQreWN1TXJheG1Ma0JmSzAybDVLTzFPWVVRN1Z0eTlNZEhMSTcwdW42ZU5iN1VUb2FYUlg2MjVLNmYxM2hyWERQSUVISVlEV0J3PT0K",
+      "url": "https://github.com/gzhajimi/gmux/releases/download/app-v1.12.7/gmux_1.12.7_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRRUpuSlpvZFZtcSthdmJmeW53VlFuWTVEYmh2UXpXckFKZytYZnc4MHlIdDVUd1czR0pjaUU3MmhrTDJ1MXgwQWxvRFJZMmkreDlSNGVReTNBUHk0dkV2RHBkSENmQkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzA1MzcyCWZpbGU6Z211eC5hcHAudGFyLmd6CXZlcnNpb246MS4xMi41CmNzaHIrRk1uT3NPZERNeHBDK05JbXZSN2R6cS9WdjB2R1hkcnd6dzBRSS9YZ1F6WGV6T1BKMncxTlR4NFRpSU1WUmw1Ny9SNVJzdDM0TDU5QUtwdUJRPT0K",
-      "url": "https://github.com/gzhajimi/gmux/releases/download/app-v1.12.5/gmux_1.12.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRRUpuSlpvZFZtcTFwblplOFRiT0pZUHpMNS9FTVpZbVhQejBFNnBDS1pqR3JDS21BNlpmZlp1SGVKRXdKeVJnQ25Od0ZkMVFsUG5kbEdSNERVTW1LdUNhWCs0MDVYWkFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzEzNTE0CWZpbGU6Z211eC5hcHAudGFyLmd6CXZlcnNpb246MS4xMi43CmYyUHUydzh6ZjdjMDQreWN1TXJheG1Ma0JmSzAybDVLTzFPWVVRN1Z0eTlNZEhMSTcwdW42ZU5iN1VUb2FYUlg2MjVLNmYxM2hyWERQSUVISVlEV0J3PT0K",
+      "url": "https://github.com/gzhajimi/gmux/releases/download/app-v1.12.7/gmux_1.12.7_universal.app.tar.gz"
     }
   }
 }
