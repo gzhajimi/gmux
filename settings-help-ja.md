@@ -200,6 +200,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 | [`restore`](hotkeys/restore-ja.md) | `r` | `Ctrl+M r` | 現在のレイアウトをもう一度適用: 一時フルスクリーンをクリアし、手動で動かしたウィンドウ位置を戻す |
 | [`show_desktop`](hotkeys/show-desktop-ja.md) | `space` | `Ctrl+M Space` | デスクトップを表示 / 復元（システムレベルの Win+D 相当だが prefix 経由） |
 | [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | OSD を表示してすべてのレイアウトを列挙。hjkl で選択、Enter で確定、Esc でキャンセル |
+| [`list_apps`](hotkeys/list-apps-ja.md) | `a` | `Ctrl+M a` | アプリ別にウィンドウを集約（OSD）。Enter でそのアプリの全ウィンドウをタイル表示 |
 
 ### 2.4 領域操作系アクション
 

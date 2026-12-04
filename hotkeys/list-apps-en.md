@@ -1,0 +1,83 @@
+---
+title: prefix+a — List windows by app
+---
+
+# prefix+a — Group windows by app and tile them
+
+> **Languages** · [中文](list-apps-zh.md) · **English** · [日本語](list-apps-ja.md)
+
+[← Back to settings help](../settings-help-en.md)
+
+`prefix+a` opens a grid OSD that groups the windows on the current desktop by app: one card per app, showing its icon, name and window count. Picking an app and pressing Enter tiles all of its windows on the displays they came from, so you can just click the one you want.
+
+> Default chord: `a` · Config key: `list_apps` · Change in Settings → Hotkeys → Layout navigation
+
+---
+
+## Which windows are included
+
+- Only windows on the **current virtual desktop**; windows on other virtual desktops are excluded.
+- **Minimized windows are included**: they are restored before being tiled.
+- Windows are grouped per process: all windows of the same exe share one card; UWP apps are grouped by their app identity (AUMID).
+- System windows, tool windows and dialogs are excluded.
+
+---
+
+## Cards
+
+- Each card is a 16:9 display-shaped rectangle.
+- Center: app icon + app name; top-right: the app's window count.
+- The cursor card is highlighted with a red border and the count follows the accent color.
+- Apps are ordered by recency (z-order, foreground first).
+
+---
+
+## Browsing: move with hjkl
+
+| Key | Action |
+|---|---|
+| `h` / `l` | Move cursor left / right |
+| `k` / `j` | Move cursor up / down |
+| `Enter` | Tile the app under the cursor |
+| `Esc` | Cancel and close the OSD |
+| `/` | Enter search mode |
+| **Mouse left/middle/right click** anywhere | Cancel and close the OSD (the click is **not** swallowed) |
+
+Every key press resets the timeout; Enter or Esc closes immediately. The OSD auto-closes after 30 seconds by default (Settings → Hotkeys → Advanced → LAYOUT LIST OSD limit, shared with `prefix+w`).
+
+---
+
+## Search mode (`/`)
+
+- Typing letters, digits, spaces or punctuation narrows the list.
+- The query matches the **app name** and **any window title** of the app; Chinese titles match by pinyin.
+- `Backspace` deletes the last character.
+- `Enter` commits the filter and returns to grid browsing (a no-op when nothing matches).
+- `Esc` clears the query and returns to the full list; press `Esc` again to close.
+
+---
+
+## Tiling rules
+
+After Enter, the OSD closes and every window of the app is laid out as follows:
+
+- Windows **stay on the display they were on** (the center of the window's restore rect decides; the primary display is the fallback).
+- Each display grids its own windows: columns = ceil(sqrt(n)), filling the work area (the taskbar stays uncovered).
+- A single window fills the whole work area of its display.
+- Minimized / maximized windows are restored before placement.
+- **Windows of other apps are not moved.**
+- Nothing is focused automatically; click the window you want. Other tiled windows stay where they were placed.
+- Windows that cannot be moved (e.g. elevated windows) are skipped; the rest are still tiled.
+
+---
+
+## When it is unavailable
+
+- If `a` is already claimed by another action or a binding key, `list_apps` is disabled automatically (no error, no override). Rebind it to a free chord in Settings → Hotkeys.
+- If the current desktop has no groupable windows, the OSD does not open.
+
+---
+
+## See also
+
+- [`prefix+w`](list-layouts-en.md): switch layouts (same OSD shell, search and timeout behavior).
