@@ -200,7 +200,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 | [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-apply the current layout: clear temporary fullscreen, restore manually-dragged windows |
 | [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | Show desktop / restore (system-level Win+D equivalent, but routed through prefix) |
 | [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | OSD lists every layout; pick with hjkl, Enter to confirm, Esc to cancel |
-| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app |
+| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes them all |
 
 ### 2.4 Region operation hotkeys
 

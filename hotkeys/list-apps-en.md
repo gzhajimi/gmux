@@ -40,11 +40,14 @@ title: prefix+a — List windows by app
 | `h` / `l` | Move cursor left / right |
 | `k` / `j` | Move cursor up / down |
 | `Enter` | Tile the app under the cursor |
+| `x` | Close every window of the app under the cursor, then close the OSD |
 | `Esc` | Cancel and close the OSD |
 | `/` | Enter search mode |
 | **Mouse left/middle/right click** anywhere | Cancel and close the OSD (the click is **not** swallowed) |
 
-Every key press resets the timeout; Enter or Esc closes immediately. The OSD auto-closes after 30 seconds by default (Settings → Hotkeys → Advanced → LAYOUT LIST OSD limit, shared with `prefix+w`).
+`x` behaves like the taskbar's "Close all windows": it posts a close request to each window instead of force-killing the process. Apps may prompt to save or refuse to close; the OSD closes immediately either way.
+
+Every key press resets the timeout; Enter, `x` or Esc closes immediately. The OSD auto-closes after 30 seconds by default (Settings → Hotkeys → Advanced → LAYOUT LIST OSD limit, shared with `prefix+w`).
 
 ---
 
@@ -53,6 +56,7 @@ Every key press resets the timeout; Enter or Esc closes immediately. The OSD aut
 - Typing letters, digits, spaces or punctuation narrows the list.
 - The query matches the **app name** and **any window title** of the app; Chinese titles match by pinyin.
 - `Backspace` deletes the last character.
+- In search mode `x` is an ordinary query character and never closes windows; commit the filter to return to browsing first.
 - `Enter` commits the filter and returns to grid browsing (a no-op when nothing matches).
 - `Esc` clears the query and returns to the full list; press `Esc` again to close.
 

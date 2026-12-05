@@ -200,7 +200,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | [`restore`](hotkeys/restore-zh.md) | `r` | `Ctrl+M r` | 重新把当前布局应用一遍：清掉临时全屏、恢复被手动拖动的窗口位置 |
 | [`show_desktop`](hotkeys/show-desktop-zh.md) | `space` | `Ctrl+M Space` | 显示桌面 / 还原（系统级 Win+D 的等效，但走 prefix） |
 | [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 弹出 OSD 列出所有布局；用 hjkl 选、Enter 确认、Esc 取消 |
-| [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口 |
+| [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭全部窗口 |
 
 ### 2.4 区域操作类动作
 
