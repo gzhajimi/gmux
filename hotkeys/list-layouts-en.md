@@ -91,7 +91,7 @@ If no layouts are available at all:
 
 ## OSD ordering
 
-The order on the OSD matches the order in the left column of the Layouts page. Drag bindings on the Layouts page to reorder.
+The left column of the Layouts page is the base order; layouts that were switched to recently float to the front (most recently used first), and the rest keep the base order. Drag bindings on the Layouts page to change the base order.
 
 ---
 

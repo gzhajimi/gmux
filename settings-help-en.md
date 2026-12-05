@@ -104,7 +104,7 @@ Page actions:
 - **New binding**: enter a description + pick a trigger key. Already-used trigger keys are greyed out in the picker.
 - **Delete binding**: removes the binding along with all its variants; the trigger key becomes available again.
 - **Rename**: the ✎ icon at the top right edits description; the trigger key stays the same.
-- **Reorder the left column**: determines the order in which bindings appear in the prefix+w list.
+- **Reorder the left column**: sets the base order of bindings in the prefix+w list. Recently used layouts float to the front (LRU); everything else keeps this order.
 
 The free tier is capped at **9 bindings**; beyond that requires upgrade or trial.
 
