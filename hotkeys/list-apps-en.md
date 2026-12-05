@@ -76,6 +76,18 @@ After Enter, the OSD closes and every window of the app is laid out as follows:
 
 ---
 
+## Temporary layout after tiling
+
+A successful tiling forms a **temporary in-memory layout** out of the windows it placed; nothing is written to any binding:
+
+- Press `prefix+q` right away to see the region numbers; `prefix+z / g / c / x / d`, and both region-selection orders after `prefix+q` (number first or action key first), work exactly as they do on a real layout.
+- The temporary layout **does not appear in `prefix+w`** and takes no part in the `prefix+n / p / l` sequence or its highlighting.
+- Tiling another app with `prefix+a` replaces it — only the most recent temporary layout is kept. Applying any real layout (any binding) clears it.
+- When a tiled window is closed or reclaimed (`prefix+x` / `d`), empty slots behave as in a real layout: the region slot and its number are kept, the region is simply empty.
+- `prefix+r / m / f` do not act on a temporary layout.
+
+---
+
 ## When it is unavailable
 
 - If `a` is already claimed by another action or a binding key, `list_apps` is disabled automatically (no error, no override). Rebind it to a free chord in Settings → Hotkeys.

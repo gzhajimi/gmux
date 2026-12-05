@@ -44,6 +44,7 @@ Press `prefix+r` directly; no region selection or second key required.
 - selected_region / fullscreen / split state of other bindings are untouched.
 - Already-running app processes are untouched (no restart).
 - Mouse / keyboard focus is untouched.
+- **Temporary layout**: a temporary layout created by `prefix+a` tiling is unaffected — `prefix+r` does not act on a temporary layout.
 
 ---
 

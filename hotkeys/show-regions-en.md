@@ -18,7 +18,9 @@ title: prefix+q — Select a region
 
 Each region of the current layout = **one slot of one display** (top-left / right half / middle band, etc.). When the OSD appears, every region's center shows its number in large digits, starting from 0.
 
-> If no layout has been triggered yet, `prefix+q` is silently dropped — there's nothing to select.
+> If neither a layout nor a `prefix+a` tiling exists yet, `prefix+q` is silently dropped — there's nothing to select.
+
+The temporary layout formed by `prefix+a` tiling is covered too: `prefix+q` numbering and selection work, as do the `z` / `g` / `c` / `x` / `d` region actions. Cycling windows with `prefix+f` does not act on the temporary layout.
 
 ---
 
