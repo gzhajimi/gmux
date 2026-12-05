@@ -8,7 +8,7 @@ title: prefix+w — List all layouts
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+w` brings up a grid OSD that lays out every layout available for the current display set side by side. Browse with the arrow keys, press Enter to switch.
+`prefix+w` brings up a grid OSD that lays out every layout available for the current display set side by side. Browse with hjkl, press Enter to switch.
 
 > Default chord: `w` · Config key: `list_layouts` · Change in Settings → Hotkeys → Layout navigation
 
@@ -16,10 +16,10 @@ title: prefix+w — List all layouts
 
 ## Which display the OSD shows on
 
-- By default it appears on the "default display".
+- Picked in this order: the display of the focused window → the display under the cursor → the default display.
 - Default-display rules:
-  1. If the currently matched display profile has "Treat the first display as the default" ticked, the OSD shows on the first display in that profile's list.
-  2. Otherwise it shows on the OS primary display.
+  1. If the currently matched display profile has "Treat the first display as the default" ticked, use the first display in that profile's list.
+  2. Otherwise use the OS primary display.
 - The OSD auto-closes after 30 seconds by default (change at Hotkeys → Advanced → LAYOUT LIST OSD limit).
 
 ---
@@ -85,8 +85,7 @@ The OSD only lists **layouts whose variants match the current display set**. The
 
 If no layouts are available at all:
 
-- The OSD doesn't appear.
-- When Hotkeys → Silent operation toast is enabled, a "no layouts available" toast is shown.
+- The OSD doesn't appear (only a log entry is written).
 
 ---
 
@@ -100,7 +99,7 @@ The order on the OSD matches the order in the left column of the Layouts page. D
 
 - A layout fired via `prefix+w → Enter` is equivalent to a direct `prefix+<key>` trigger: it is recorded in the `last_layout` history and can be jumped back to with `prefix+l`.
 - Cancellation (Esc / mouse / timeout) does not record into history.
-- During the OSD, any "external event" (foreground window switch, display hot-plug, config reload) immediately cancels the OSD.
+- Display hot-plug, work-area changes, config reloads, or a tier flip cancel the OSD immediately.
 
 ---
 
