@@ -26,9 +26,10 @@ title: prefix+a — List windows by app
 ## Cards
 
 - Each card is a 16:9 display-shaped rectangle.
-- Center: app icon + app name; top-right: the app's window count.
+- Each window adds one app-icon layer, offset down-right and capped at 6 layers; the offset shrinks as layers pile up.
+- The real window count is always shown at the top-right; the app name sits at the bottom.
 - The cursor card is highlighted with a red border and the count follows the accent color.
-- Apps are ordered by recency (z-order, foreground first).
+- Apps are ordered by window count (most windows first), then by app name ascending.
 
 ---
 
