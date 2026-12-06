@@ -201,6 +201,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 | [`show_desktop`](hotkeys/show-desktop-ja.md) | `space` | `Ctrl+M Space` | デスクトップを表示 / 復元（システムレベルの Win+D 相当だが prefix 経由） |
 | [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | OSD を表示してすべてのレイアウトを列挙。hjkl で選択、Enter で確定、Esc でキャンセル |
 | [`list_apps`](hotkeys/list-apps-ja.md) | `a` | `Ctrl+M a` | アプリ別にウィンドウを集約（OSD）。Enter でそのアプリの全ウィンドウをタイル表示、x で全ウィンドウを閉じる |
+| [`save_layout`](hotkeys/save-layout-ja.md) | `s` | `Ctrl+M s` | 現在のウィンドウ配置をメモリ内スナップショットとして保存し、prefix+n/p/l と prefix+w のナビゲーションに追加 |
 
 ### 2.4 領域操作系アクション
 

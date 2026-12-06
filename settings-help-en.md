@@ -201,6 +201,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 | [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | Show desktop / restore (system-level Win+D equivalent, but routed through prefix) |
 | [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | OSD lists every layout; pick with hjkl, Enter to confirm, Esc to cancel |
 | [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes them all |
+| [`save_layout`](hotkeys/save-layout-en.md) | `s` | `Ctrl+M s` | Save the current window arrangement as an in-memory snapshot, added to prefix+n/p/l and prefix+w navigation |
 
 ### 2.4 Region operation hotkeys
 
