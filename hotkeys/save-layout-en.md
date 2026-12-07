@@ -43,7 +43,7 @@ title: prefix+s — Save the current layout
 
 ## Switching snapshots
 
-- Snapshots appear in the `prefix+w` list under the "Snapshot" profile label and are included by `prefix+n / p / l` in creation order. Their labels are numbered automatically ("Saved layout 1", "Saved layout 2", ...).
+- Snapshots appear in the `prefix+w` list under the "Snapshot" profile label and are included by `prefix+n / p / l` in creation order. They are labelled automatically `.s1`, `.s2`, and so on; since snapshots have no `prefix+<key>` chord, no bracketed key is shown.
 - Applying a snapshot only moves windows it can still match; closed windows are skipped and missing apps are **never** launched.
 - Positions are reapplied relative to each window's display: on a display of the same size the saved geometry is reproduced exactly, including windows deliberately left hanging past a screen edge. Only when the display resolution changed is the window's origin pulled back inside the display.
 - Only the relative stacking order among the snapshot's windows is restored: they are raised back to front and the frontmost one receives focus. Windows outside the snapshot stay where they are.
