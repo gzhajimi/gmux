@@ -21,23 +21,24 @@ title: prefix+l — Jump to last layout
 | `prefix+n` | List is [A, B, C], current is A: n → B; n → C; n → A |
 | `prefix+l` | You visited A → B → A → C → A, current is A: l → C; l → A; l → C |
 
-`prefix+l` is **toggle style**: it bounces between two frequently used layouts, no matter how many other layouts you passed through in between.
+`prefix+l` toggles between the two most recent layouts or snapshots; switching to a third layout updates the return target.
 
 ---
 
 ## How "the last one" is tracked
 
-The engine maintains an **access history stack**:
+The engine records the **current and previous layout**, each of which may be a configured layout or a snapshot:
 
-- Whenever a new layout (different from the current one) fires successfully, the current layout is pushed onto the stack.
-- `prefix+l` pops the most recent entry, treats it as the new current layout, and pushes the old current layout back on.
-- Repeated `prefix+l` presses bounce back and forth between the most recent two layouts.
+- Successfully switching to a different layout makes the old current layout the previous one.
+- `prefix+l` switches to that previous layout and makes the old current layout the new return target.
+- Repeated presses bounce between the two most recent layouts or snapshots. Temporary tiling scenes do not enter this pair of history entries.
 
 Events that record into history:
 
 - `prefix+<key>` direct trigger.
 - `prefix+w` selection confirmed with Enter.
 - `prefix+n / p / l` themselves.
+- A successful `prefix+s` save (the new snapshot immediately becomes current).
 
 Events that **do not** record into history:
 

@@ -10,6 +10,8 @@ title: prefix+x — Close region window
 
 `prefix+x` closes the one window currently in the selected region. It **doesn't restart the app**, it only closes that one window.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `x` · Config key: `close_window` · Change in Settings → Hotkeys → Region operations
 
 > Related: just want to hide the window and keep the app running? Use [`prefix+d`](collapse-region-en.md) — it minimizes the window instead of closing it.

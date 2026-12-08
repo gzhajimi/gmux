@@ -8,7 +8,9 @@ title: prefix+r — 重做当前布局
 
 [← 返回设置页帮助](../settings-help-zh.md)
 
-`prefix+r` 把当前布局**按 TOML 描述重新执行一遍**：所有 region 重新摆位、临时全屏清除、live split 丢弃。
+当前场景是配置布局时，`prefix+r` **按 TOML 描述重新执行一遍**：所有 region 重新摆位、临时全屏清除、live split 丢弃。
+
+当前场景是[快照](save-layout-zh.md)时，`prefix+r` 重新应用该快照：只恢复仍能匹配的窗口，不启动缺失应用，并恢复快照内的相对前后顺序与最前窗口焦点。下文清理 region、全屏和 split 的说明仅适用于配置布局。`prefix+a` 创建的临时布局不响应 `prefix+r`。
 
 > 默认 chord：`r` · 配置项：`restore` · 在「设置 → 快捷键 → 布局导航」改
 
@@ -43,7 +45,7 @@ title: prefix+r — 重做当前布局
 - 配置文件本身不变（restore 不写 TOML）。
 - 其它绑定的 selected_region / 全屏 / split 状态不动。
 - 已经启动的应用进程不动（不重启）。
-- 鼠标 / 键盘焦点不动。
+- 不主动移动鼠标；重新应用布局可能改变窗口焦点。
 - **临时布局**：`prefix+a` 平铺后形成的临时布局不受影响——`prefix+r` 对临时布局不生效。
 
 ---

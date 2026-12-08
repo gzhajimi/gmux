@@ -8,7 +8,9 @@ title: prefix+r — Re-apply current layout
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+r` **re-runs the current layout exactly as described in TOML**: every region is re-placed, temporary fullscreens are cleared, and live splits are discarded.
+For a configured layout, `prefix+r` **re-runs it as described in TOML**: every region is re-placed, temporary fullscreens are cleared, and live splits are discarded.
+
+When the current scene is a [snapshot](save-layout-en.md), `prefix+r` re-applies that snapshot: it restores matching windows without launching missing apps, restores their relative stacking order, and focuses the frontmost saved window. The region, fullscreen, and split resets below apply to configured layouts only. Temporary layouts created by `prefix+a` ignore `prefix+r`.
 
 > Default chord: `r` · Config key: `restore` · Change in Settings → Hotkeys → Layout navigation
 
@@ -43,7 +45,7 @@ Press `prefix+r` directly; no region selection or second key required.
 - The config file itself doesn't change (restore doesn't write TOML).
 - selected_region / fullscreen / split state of other bindings are untouched.
 - Already-running app processes are untouched (no restart).
-- Mouse / keyboard focus is untouched.
+- The mouse is not moved; re-applying a layout may change window focus.
 - **Temporary layout**: a temporary layout created by `prefix+a` tiling is unaffected — `prefix+r` does not act on a temporary layout.
 
 ---

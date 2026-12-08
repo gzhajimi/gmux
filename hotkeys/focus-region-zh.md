@@ -10,6 +10,8 @@ title: prefix+g — 聚焦区域
 
 `prefix+g` 把焦点跳到选中 region 的当前窗口，**不**移动 / 不缩放 / 不全屏。同时把鼠标光标移到该窗口的标题栏。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`g` · 配置项：`focus_region` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

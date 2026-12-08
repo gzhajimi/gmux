@@ -194,12 +194,12 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
-| [`next_layout`](hotkeys/next-layout-zh.md) | `n` | `Ctrl+M n` | 切到「下一个」布局；连续按可在所有 binding 之间循环 |
-| [`prev_layout`](hotkeys/prev-layout-zh.md) | `p` | `Ctrl+M p` | 切到「上一个」布局，反向循环 |
-| [`last_layout`](hotkeys/last-layout-zh.md) | `l` | `Ctrl+M l` | 跳到上次使用过的布局（适合两套布局来回切） |
-| [`restore`](hotkeys/restore-zh.md) | `r` | `Ctrl+M r` | 重新把当前布局应用一遍：清掉临时全屏、恢复被手动拖动的窗口位置 |
+| [`next_layout`](hotkeys/next-layout-zh.md) | `n` | `Ctrl+M n` | 按原始顺序在可用配置布局与快照之间向后循环 |
+| [`prev_layout`](hotkeys/prev-layout-zh.md) | `p` | `Ctrl+M p` | 在同一序列中向前循环，包含快照 |
+| [`last_layout`](hotkeys/last-layout-zh.md) | `l` | `Ctrl+M l` | 在最近两个配置布局或快照之间切换 |
+| [`restore`](hotkeys/restore-zh.md) | `r` | `Ctrl+M r` | 重新应用当前配置布局或快照；对临时平铺布局不生效 |
 | [`show_desktop`](hotkeys/show-desktop-zh.md) | `space` | `Ctrl+M Space` | 显示桌面 / 还原（系统级 Win+D 的等效，但走 prefix） |
-| [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 弹出 OSD 列出所有布局；用 hjkl 选、Enter 确认、Esc 取消 |
+| [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 列出布局与快照；hjkl 选择、Tab 排序、d 删除快照、Enter 确认 |
 | [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭全部窗口 |
 | [`save_layout`](hotkeys/save-layout-zh.md) | `s` | `Ctrl+M s` | 把当前窗口布局保存为内存快照，加入 `prefix+n/p/l` 与 `prefix+w` 导航 |
 

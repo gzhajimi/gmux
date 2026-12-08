@@ -10,6 +10,8 @@ title: prefix+d — 回收区域（最小化窗口）
 
 `prefix+d` 回收选中 region 的格子，并把它的窗口**最小化**到任务栏。和 [`prefix+x`](close-window-zh.md) 不同，它**不关闭**窗口——应用继续运行，窗口随时可以找回。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`d` · 配置项：`collapse_region` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

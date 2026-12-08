@@ -10,6 +10,8 @@ title: prefix+p — Previous layout
 
 `prefix+p` is the reverse of [`prefix+n`](next-layout-en.md): it walks one step backward through the matching layout list.
 
+The cycle includes configured layouts followed by in-memory snapshots in creation order. If the current layout is absent from the list, `prefix+p` starts at the last item.
+
 > Default chord: `p` · Config key: `prev_layout` · Change in Settings → Hotkeys → Layout navigation
 
 ---

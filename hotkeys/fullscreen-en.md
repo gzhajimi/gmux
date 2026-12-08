@@ -10,6 +10,8 @@ title: prefix+z — Region temporary fullscreen
 
 `prefix+z` enlarges the selected region's window to fill the **entire display's work area** (avoiding the taskbar). Press it again to restore.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `z` · Config key: `fullscreen` · Change in Settings → Hotkeys → Region operations
 
 ---

@@ -10,6 +10,8 @@ title: prefix+c — Add an app to a region
 
 `prefix+c` **splits the selected region in two** so you can add an app next to the original. The original app keeps one half; the new app takes the other.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `c` · Config key: `split_region` · Change in Settings → Hotkeys → Region operations
 
 ---

@@ -10,6 +10,8 @@ title: prefix+w — List all layouts
 
 `prefix+w` brings up a grid OSD that lays out every layout available for the current display set side by side. Browse with hjkl, press Enter to switch.
 
+The list also includes [saved snapshots](save-layout-en.md), labelled `.s1`, `.s2`, … under the Snapshot profile, without a direct binding key. Restoring a snapshot moves matching windows without launching apps. If no window is restored successfully, the current layout stays unchanged.
+
 > Default chord: `w` · Config key: `list_layouts` · Change in Settings → Hotkeys → Layout navigation
 
 ---
@@ -35,6 +37,8 @@ After the OSD appears, use vim-style hjkl to move within the grid:
 | `k` | Cursor up |
 | `j` | Cursor down |
 | `Space` | Toggle the detail view (see below) |
+| `Tab` | Toggle most recently used / original order |
+| `d` | Delete the in-memory snapshot under the cursor; configured layouts are kept and the OSD stays open (typed as text during search) |
 | `Enter` | Fire the layout under the cursor |
 | `Esc` | Cancel, close the OSD |
 | `/` | Enter search mode (filter the list by typing) |
@@ -78,12 +82,12 @@ Press `/` while browsing to start filtering the list by typing:
 
 ## Layouts that won't appear
 
-The OSD only lists **layouts whose variants match the current display set**. The following bindings **will not appear**:
+The OSD lists **configured layouts whose variants match the current display set, plus in-memory snapshots**. The following configured bindings **will not appear**:
 
 - No variant matches the currently connected physical displays.
-- Bindings locked under the free tier (10th onward when you have more than 9, or multi-display variants on free).
+- Configured bindings locked under Free (10th onward in config order). Snapshots do not count against this limit.
 
-If no layouts are available at all:
+If neither configured layouts nor snapshots are available:
 
 - The OSD doesn't appear (only a log entry is written).
 
@@ -91,7 +95,7 @@ If no layouts are available at all:
 
 ## OSD ordering
 
-The left column of the Layouts page is the base order; layouts that were switched to recently float to the front (most recently used first), and the rest keep the base order. Drag bindings on the Layouts page to change the base order.
+The default is most recently used first, including recently applied or newly saved snapshots. Press `Tab` for original order: configured layouts in left-column order, followed by snapshots in creation order. Press `Tab` again to return to recent order. This does not change the `prefix+n/p` cycle.
 
 ---
 

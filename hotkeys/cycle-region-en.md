@@ -10,6 +10,8 @@ title: prefix+f — Cycle region windows
 
 `prefix+f` brings the **next window** of the selected region's current app into that region.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `f` · Config key: `cycle_region` · Change in Settings → Hotkeys → Region operations
 
 ---

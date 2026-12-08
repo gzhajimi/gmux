@@ -10,6 +10,8 @@ title: prefix+s — Save the current layout
 
 `prefix+s` reads the current window arrangement on your displays, saves it as a **layout snapshot**, and appends it to the layout navigation sequence (`prefix+n / p / l` and `prefix+w`). Snapshots live only in memory: quitting gmux discards them and nothing is written to the config file.
 
+A successful save immediately makes the new snapshot the current scene. `prefix+n/p/l` continue from it, and `prefix+r` re-applies it. An empty capture leaves the current scene unchanged.
+
 > Default chord: `s` · Config key: `save_layout` · Change in Settings → Hotkeys → Layout navigation
 
 ---
@@ -43,7 +45,7 @@ title: prefix+s — Save the current layout
 
 ## Switching snapshots
 
-- Snapshots appear in the `prefix+w` list under the "Snapshot" profile label and are included by `prefix+n / p / l` in creation order. They are labelled automatically `.s1`, `.s2`, and so on; since snapshots have no `prefix+<key>` chord, no bracketed key is shown.
+- Snapshots appear in the `prefix+w` list under the "Snapshot" profile label and follow configured layouts in creation order for `prefix+n/p`; `prefix+l` toggles between the two most recently visited scenes. They are labelled automatically `.s1`, `.s2`, and so on; since snapshots have no `prefix+<key>` chord, no bracketed key is shown.
 - Applying a snapshot only moves windows it can still match; closed windows are skipped and missing apps are **never** launched.
 - Positions are reapplied relative to each window's display: on a display of the same size the saved geometry is reproduced exactly, including windows deliberately left hanging past a screen edge. Only when the display resolution changed is the window's origin pulled back inside the display.
 - Only the relative stacking order among the snapshot's windows is restored: they are raised back to front and the frontmost one receives focus. Windows outside the snapshot stay where they are.

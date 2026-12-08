@@ -10,6 +10,8 @@ title: prefix+m — Swap displays
 
 `prefix+m` **shifts the entire current layout** to another display: every region originally on display A (windows, categories, apps and all) moves to display B, and vice versa.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `m` · Config key: `swap_displays` · Change in Settings → Hotkeys → Region operations
 
 ---

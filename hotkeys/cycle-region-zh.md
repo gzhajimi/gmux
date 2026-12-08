@@ -10,6 +10,8 @@ title: prefix+f — 循环切换区域窗口
 
 `prefix+f` 把选中 region 当前应用的**下一个窗口**拉到这个 region 来。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`f` · 配置项：`cycle_region` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

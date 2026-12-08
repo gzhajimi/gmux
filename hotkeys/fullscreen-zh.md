@@ -10,6 +10,8 @@ title: prefix+z — 区域临时全屏
 
 `prefix+z` 把选中 region 的窗口放大到**整块屏的工作区**（避开任务栏），再按一次还原。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`z` · 配置项：`fullscreen` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

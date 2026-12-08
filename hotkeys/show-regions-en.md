@@ -10,6 +10,8 @@ title: prefix+q — Select a region
 
 `prefix+q` is the prerequisite step for every "region action" (`prefix+f / z / g / c / x / d`): it paints the region numbers onto the screen. From there you can either **just select a region** (type the number, then `Enter`/pause), or **select-and-act in one chord** — in either order: **number first** (`q→digit→action key`, recommended) or **action first** (`q→action key→digit`, the old order, retained).
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `q` · Config key: `show_regions` · Change in Settings → Hotkeys → Region operations
 
 ---

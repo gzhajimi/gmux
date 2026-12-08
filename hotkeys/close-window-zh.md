@@ -10,6 +10,8 @@ title: prefix+x — 关闭区域窗口
 
 `prefix+x` 关闭选中 region 当前那一个窗口。**不重启应用**，只关那一个窗口。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`x` · 配置项：`close_window` · 在「设置 → 快捷键 → 区域操作」改
 
 > 相关：只想把窗口收起来、应用继续跑？用 [`prefix+d`](collapse-region-zh.md)——最小化而不是关闭。

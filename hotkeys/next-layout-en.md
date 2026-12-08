@@ -16,8 +16,9 @@ title: prefix+n — Next layout
 
 ## What it cycles through
 
-- Scope = every binding that matches the currently connected displays (i.e. the same set listed by the `prefix+w` OSD).
-- Order = the drag-and-drop order in the left column of the Layouts page.
+- Scope = configured layouts available for the current displays and license tier, plus all snapshots saved during this run.
+- Order = configured layouts in the Layouts page left-column order, followed by snapshots in creation order (`.s1`, `.s2`, …).
+- `prefix+w` defaults to most recently used first; its display order does not change the `n/p` cycle. Snapshots are available on Free and do not count against the configured-layout limit.
 - Wraps from the tail back to the head.
 
 > If the current layout isn't in that list (e.g. just after a display hot-plug), `prefix+n` starts from the first item in the list.
@@ -29,7 +30,7 @@ title: prefix+n — Next layout
 The following bindings will **not** be visited by `prefix+n`:
 
 - No variant matches any currently connected physical display.
-- Bindings locked under the free tier (10th onward, or multi-display variants on free).
+- Configured bindings locked under Free (10th onward in config order); snapshots do not count against this limit.
 
 ---
 

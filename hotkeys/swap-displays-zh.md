@@ -10,6 +10,8 @@ title: prefix+m — 交换显示器
 
 `prefix+m` 把当前布局**整体平移**到另一块屏上：原来在屏 A 的所有 region（连同窗口、类别、应用）搬去屏 B，原来在屏 B 的搬去屏 A。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`m` · 配置项：`swap_displays` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

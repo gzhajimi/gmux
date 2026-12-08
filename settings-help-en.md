@@ -194,12 +194,12 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`next_layout`](hotkeys/next-layout-en.md) | `n` | `Ctrl+M n` | Switch to the "next" layout; press repeatedly to cycle through every binding |
-| [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Switch to the "previous" layout; reverse cycle |
-| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Jump to the last-used layout (good for toggling between two layouts) |
-| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-apply the current layout: clear temporary fullscreen, restore manually-dragged windows |
+| [`next_layout`](hotkeys/next-layout-en.md) | `n` | `Ctrl+M n` | Cycle forward through available configured layouts and snapshots in original order |
+| [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Cycle backward through the same sequence, including snapshots |
+| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recent configured layouts or snapshots |
+| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-apply the current configured layout or snapshot; ignores temporary tiling layouts |
 | [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | Show desktop / restore (system-level Win+D equivalent, but routed through prefix) |
-| [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | OSD lists every layout; pick with hjkl, Enter to confirm, Esc to cancel |
+| [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | List layouts and snapshots; hjkl to select, Tab to sort, d to delete a snapshot, Enter to confirm |
 | [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes them all |
 | [`save_layout`](hotkeys/save-layout-en.md) | `s` | `Ctrl+M s` | Save the current window arrangement as an in-memory snapshot, added to prefix+n/p/l and prefix+w navigation |
 

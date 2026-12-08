@@ -10,6 +10,8 @@ title: prefix+o — Open window (app picker)
 
 `prefix+o` opens the same app picker as [`prefix+c`](split-region-en.md), then places the chosen app's window on the **target monitor** (by default the last monitor; can be overridden per the `prefix+m+digit+o` sequence described below) at a configurable size, centered. Unlike `prefix+c`, it does **not** create or occupy a region — the placed window is not tracked by restore, cycle, focus, or swap operations.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `o` · Config key: `open_window` · Size setting: `[hotkey].open_window_percent` (50–100, default 75) · Change chord in Settings → Hotkeys → Region operations
 
 ---

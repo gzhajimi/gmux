@@ -10,6 +10,8 @@ title: prefix+p — 上一个布局
 
 `prefix+p` 是 [`prefix+n`](next-layout-zh.md) 的反向：在匹配的布局列表里向前走一格。
 
+循环包含配置布局和内存快照；配置布局在前，快照按创建顺序在后。当前布局不在列表中时，`prefix+p` 从最后一项开始。
+
 > 默认 chord：`p` · 配置项：`prev_layout` · 在「设置 → 快捷键 → 布局导航」改
 
 ---

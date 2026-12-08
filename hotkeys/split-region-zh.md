@@ -10,6 +10,8 @@ title: prefix+c — 区域内追加应用
 
 `prefix+c` 把当前选中区域**切成两个**，让你在原 region 旁边追加一个应用。原应用留在一半，新应用占另一半。
 
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+
 > 默认 chord：`c` · 配置项：`split_region` · 在「设置 → 快捷键 → 区域操作」改
 
 ---

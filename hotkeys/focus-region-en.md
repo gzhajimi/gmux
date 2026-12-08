@@ -10,6 +10,8 @@ title: prefix+g — Focus region
 
 `prefix+g` jumps focus to the current window of the selected region. It **does not** move / resize / fullscreen anything. It also moves the mouse cursor onto that window's title bar.
 
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+
 > Default chord: `g` · Config key: `focus_region` · Change in Settings → Hotkeys → Region operations
 
 ---

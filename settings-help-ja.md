@@ -194,12 +194,12 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 | アクション名 | デフォルトキー | 完全シーケンス | 役割 |
 |---|---|---|---|
-| [`next_layout`](hotkeys/next-layout-ja.md) | `n` | `Ctrl+M n` | 「次の」レイアウトに切り替え。連続押下ですべての binding 間をサイクル |
-| [`prev_layout`](hotkeys/prev-layout-ja.md) | `p` | `Ctrl+M p` | 「前の」レイアウトに切り替え。逆順サイクル |
-| [`last_layout`](hotkeys/last-layout-ja.md) | `l` | `Ctrl+M l` | 前回使用したレイアウトにジャンプ（2 つのレイアウトを行き来する場合に最適） |
-| [`restore`](hotkeys/restore-ja.md) | `r` | `Ctrl+M r` | 現在のレイアウトをもう一度適用: 一時フルスクリーンをクリアし、手動で動かしたウィンドウ位置を戻す |
+| [`next_layout`](hotkeys/next-layout-ja.md) | `n` | `Ctrl+M n` | 利用可能な設定レイアウトとスナップショットを元の順序で次へ切り替え |
+| [`prev_layout`](hotkeys/prev-layout-ja.md) | `p` | `Ctrl+M p` | スナップショットを含む同じ並びで前へ切り替え |
+| [`last_layout`](hotkeys/last-layout-ja.md) | `l` | `Ctrl+M l` | 直近 2 つの設定レイアウトまたはスナップショットを行き来する |
+| [`restore`](hotkeys/restore-ja.md) | `r` | `Ctrl+M r` | 現在の設定レイアウトまたはスナップショットを再適用。一時タイルレイアウトでは無効 |
 | [`show_desktop`](hotkeys/show-desktop-ja.md) | `space` | `Ctrl+M Space` | デスクトップを表示 / 復元（システムレベルの Win+D 相当だが prefix 経由） |
-| [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | OSD を表示してすべてのレイアウトを列挙。hjkl で選択、Enter で確定、Esc でキャンセル |
+| [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | レイアウトとスナップショットを表示。hjkl で選択、Tab で並べ替え、d でスナップショット削除、Enter で確定 |
 | [`list_apps`](hotkeys/list-apps-ja.md) | `a` | `Ctrl+M a` | アプリ別にウィンドウを集約（OSD）。Enter でそのアプリの全ウィンドウをタイル表示、x で全ウィンドウを閉じる |
 | [`save_layout`](hotkeys/save-layout-ja.md) | `s` | `Ctrl+M s` | 現在のウィンドウ配置をメモリ内スナップショットとして保存し、prefix+n/p/l と prefix+w のナビゲーションに追加 |
 
