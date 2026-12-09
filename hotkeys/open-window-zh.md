@@ -10,7 +10,7 @@ title: prefix+o — 打开窗口（应用选择器）
 
 `prefix+o` 打开与 [`prefix+c`](split-region-zh.md) 相同的应用选择器，然后把选中应用的窗口放到**目标屏**（默认为面板所在屏的邻屏；可通过下文的 `prefix+m+数字+o` 序列精确指定），按配置的大小居中摆放。和 `prefix+c` 不同，它**不创建也不占用 region**——被放置的窗口不参与 restore、cycle、focus、swap 等布局操作。
 
-> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+> **快照场景**：快照没有可操作的 region，区域操作不生效；但 `prefix+o` 仍会打开选择器并在快照场景上放置窗口，放好的窗口可由临时层用 `prefix+d` / `prefix+x` 收掉。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`o` · 配置项：`open_window` · 尺寸设置：`[hotkey].open_window_percent`（50–100，默认 75）· 在「设置 → 快捷键 → 区域操作」改绑
 
