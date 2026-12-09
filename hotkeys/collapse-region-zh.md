@@ -8,9 +8,9 @@ title: prefix+d — 回收区域（最小化窗口）
 
 [← 返回设置页帮助](../settings-help-zh.md)
 
-`prefix+d` 回收选中 region 的格子，并把它的窗口**最小化**到任务栏。和 [`prefix+x`](close-window-zh.md) 不同，它**不关闭**窗口——应用继续运行，窗口随时可以找回。
+`prefix+d` 回收选中 region 的格子，并把它的窗口**最小化**到任务栏。和 [`prefix+x`](close-window-zh.md) 不同，它**不关闭**窗口——应用继续运行，窗口随时可以找回。若临时层里还有 `prefix+o` 打开的窗口，它会先尝试收掉那个窗口而不是回收 region（见 [prefix+o — 打开窗口](open-window-zh.md)）。
 
-> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；此时区域动作不生效，但 `prefix+o` 打开的窗口仍可用 `prefix+d` / `prefix+x` 收起（见 [prefix+o — 打开窗口](open-window-zh.md)）。请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`d` · 配置项：`collapse_region` · 在「设置 → 快捷键 → 区域操作」改
 

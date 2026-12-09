@@ -8,9 +8,9 @@ title: prefix+d — Collapse region (minimize window)
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+d` reclaims the selected region's tile and **minimizes** its window to the taskbar. Unlike [`prefix+x`](close-window-en.md), it **doesn't close** the window — the app keeps running and the window is fully recoverable.
+`prefix+d` reclaims the selected region's tile and **minimizes** its window to the taskbar. Unlike [`prefix+x`](close-window-en.md), it **doesn't close** the window — the app keeps running and the window is fully recoverable. If the temp layer still holds a window opened by `prefix+o`, it tries to put that window away first instead of collapsing a region (see [prefix+o — Open window](open-window-en.md)).
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. On a snapshot scene the region action has no effect, but a window opened by `prefix+o` can still be put away with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `d` · Config key: `collapse_region` · Change in Settings → Hotkeys → Region operations
 

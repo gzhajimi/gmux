@@ -53,6 +53,24 @@ The engine **never closes** an existing window to satisfy this action (non-destr
 
 ---
 
+## Putting the opened window away (prefix+d / prefix+x)
+
+Every successful `prefix+o` placement records the window in a **temp layer** (a stack of opened windows), so you can put it away without reaching for the mouse:
+
+| Key | Behavior |
+|---|---|
+| `prefix+d` | Minimizes the top window (does not collapse a region) |
+| `prefix+x` | Closes the top window (follows the app's close flow, like the region version) |
+
+- **Last in, first out**: when you open several windows in a row, the newest one is put away first.
+- **Takes priority over region actions**: while the temp layer is non-empty, `d` / `x` act only on the top entry and never fall through to the selected region; normal region behavior resumes once the stack is empty.
+- **No idle expiry**: switching apps, clicking, typing, idling, and dismissing the picker (Esc) leave the temp layer intact. Any gmux shortcut other than `prefix+o` / `prefix+d` / `prefix+x` (for example `prefix+r`, `prefix+q`, `prefix+c`, or a layout binding) clears the whole stack; pressing `prefix+o` again adds to it. Re-opening the same window moves its entry to the top instead of stacking it twice.
+- **Changed windows are skipped**: if the top window was moved, resized, minimized, or maximized after it opened, `d` / `x` leave it alone, show the "Temporary window changed" toast, and drop that entry; that press is used up and does not fall through to the region.
+- **Closed windows are dropped silently**: an entry whose window no longer exists is removed with no toast.
+- **Access lost (macOS only)**: if Accessibility permission was revoked, gmux shows the "Accessibility permission was revoked" toast and keeps the entry, so you can retry after re-granting it.
+
+---
+
 ## What is NOT affected
 
 `prefix+o` does **not** interact with layout-aware operations:
