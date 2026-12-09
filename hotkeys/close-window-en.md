@@ -8,9 +8,9 @@ title: prefix+x — Close region window
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+x` closes the one window currently in the selected region. It **doesn't restart the app**, it only closes that one window.
+`prefix+x` closes the one window currently in the selected region. It **doesn't restart the app**, it only closes that one window. If the temp layer still holds a window opened by `prefix+o`, it tries to close that window first instead of the selected region's window (see [prefix+o — Open window](open-window-en.md)).
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. On a snapshot scene the region action has no effect, but a window opened by `prefix+o` can still be put away with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `x` · Config key: `close_window` · Change in Settings → Hotkeys → Region operations
 
