@@ -105,7 +105,7 @@ Same as explicit swap, all logged with no extra toast: `N` out of range, `N` is 
 
 After pressing `prefix+m` and waiting for the OSD, press a single digit `N` then press `o`. The [app picker](open-window-en.md) opens on display `N` immediately. Once you confirm an app in the picker, the window is placed on display `N`.
 
-**Sticky override**: the engine remembers display `N` as the target for all subsequent `prefix+o` presses. Plain `prefix+o` then opens on display `N` instead of the default last display. The override is cleared on restart, display hot-plug / re-enumeration, or the next `prefix+m+digit+o` sequence.
+**Sticky override**: the engine remembers display `N` as the target for all subsequent `prefix+o` presses. Plain `prefix+o` then opens both the picker and the window on display `N` instead of using the neighbour rule. The override is cleared on restart, display hot-plug / re-enumeration, or the next `prefix+m+digit+o` sequence.
 
 **Out-of-range digit**: if `N` exceeds the number of connected displays a "no such display" toast is shown and the sequence is cancelled with no side effects.
 
