@@ -201,6 +201,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | [`show_desktop`](hotkeys/show-desktop-zh.md) | `space` | `Ctrl+M Space` | 显示桌面 / 还原（系统级 Win+D 的等效，但走 prefix） |
 | [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 列出布局与快照；hjkl 选择、Tab 排序、d 删除快照、Enter 确认 |
 | [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭全部窗口 |
+| [`tile_recent`](hotkeys/tile-recent-zh.md) | `t` | `Ctrl+M t` | 按最近使用顺序平铺最近 N 个窗口；1 秒内可按数字临时指定 N |
 | [`save_layout`](hotkeys/save-layout-zh.md) | `s` | `Ctrl+M s` | 把当前窗口布局保存为内存快照，加入 `prefix+n/p/l` 与 `prefix+w` 导航 |
 
 ### 2.4 区域操作类动作
