@@ -44,5 +44,5 @@ title: prefix+space — 显示桌面
 |---|---|
 | 平台 | Windows / macOS 都会尝试执行；不依赖 layout / selected_region 等 gmux 状态（快照场景或平铺进行中也不拦截） |
 | Windows COM 调用失败 | 动作返回 Err，只写日志，无 toast / OSD 提示 |
-| macOS 缺少辅助功能权限，或合成 F11 事件创建失败 | 动作返回 Err，只写日志；同时弹 toast：「macOS 暂不支持显示桌面」/ 次要行「将在后续版本提供」（沿用旧版文案，尽管 macOS 已有实现） |
+| macOS 缺少辅助功能权限，或合成 F11 事件创建/发送失败 | 动作返回 Err，只写日志；同时弹 toast：「无法切换显示桌面」/ 次要行「需要辅助功能权限，或合成的 F11 未被系统响应」 |
 | chord 被清空或改绑 | `prefix+space` 不再触发 `show_desktop`；可在「设置 → 快捷键 → 其他」或 `[actions] show_desktop` 恢复 / 改键 |

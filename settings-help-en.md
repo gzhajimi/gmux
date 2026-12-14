@@ -8,7 +8,7 @@ title: gmux Settings Help
 
 This document explains gmux's core concepts from the perspective of the **Settings window**, plus the usage and effect of every built-in hotkey. Open the tray icon → "Settings" to find every page mentioned below.
 
-The sidebar, top to bottom: **Displays / Display Profiles / Layouts / Hotkeys / System / Help**. These six pages match the workflow "tell gmux which displays I have" → "group displays into named profiles" → "write layouts for those profiles and bind them to hotkeys" → "tweak the trigger keys".
+The sidebar, top to bottom: **Displays / Profiles / Layouts / App Match / Hotkeys / System / License / Help** (App Match appears on Windows; License appears on builds with license activation). These pages match the workflow "tell gmux which displays I have" → "group displays into named profiles" → "write layouts for those profiles and bind them to hotkeys" → "tweak the trigger keys".
 
 ---
 
@@ -74,7 +74,7 @@ Each profile record contains:
 |---|---|
 | `name` | Profile name (e.g. `home`) |
 | `displays` | Ordered list of displays, persisted in drag order; the number you see in the UI is the list index |
-| `first_as_default` | Treat the first display in the list as the "default display"; affects the prefix+w panel and the split fallback target |
+| `first_as_default` | Treat the first display in the list as the "default display" (requires the profile to exactly match the current physical displays); used as the fallback anchor for the prefix+w / prefix+a / prefix+o panels and silent hints (after the focused window's display and the cursor's display), for the default split target, and as the target of `prefix+m N Enter` |
 | `quick_swap` | Optional pair of displays used by the prefix+mm hotkey for swapping |
 
 Page actions:
@@ -89,7 +89,7 @@ Page actions:
 
 Corresponding settings page: **Layouts** (each item in the left column is a binding).
 
-A "Binding" = a **hotkey** + description + a set of variants. The binding's key is any single key from the chord picker — a digit `0-9`, a letter `a-z`, a function key `F1`–`F24`, a named key (`Space`, `Enter`, `Tab`, arrows, `Home`/`End`, …), or OEM punctuation (`;` `/` `[` `]` …); 85 in all. (Digits and letters show by default; F-keys, named keys, and punctuation live in collapsed sections of the picker.) Pressing `prefix + <key>` fires it (the default prefix is `Ctrl+M`, so it's something like `Ctrl+M 1` / `Ctrl+M a`).
+A "Binding" = a **hotkey** + description + a set of variants. The binding's key is any single key from the chord picker — a digit `0-9`, a letter `a-z`, a function key `F1`–`F24`, a named key (`Space`, `Enter`, `Tab`, arrows, `Home`/`End`, …), or OEM punctuation (`;` `/` `[` `]` …); 85 in all. (Digits and letters show by default; F-keys, named keys, and punctuation live in collapsed sections of the picker.) Pressing `prefix + <key>` fires it (the default prefix is `Ctrl+M`, so it's something like `Ctrl+M 1` / `Ctrl+M a`). The picker still lists all 85 keys on macOS, but the runtime event tap only maps letters, digits, the 11 OEM punctuation keys, Space/Enter, etc. into chords; macOS config parsing also rejects arrows, Backspace, F13–F24, and similar keys.
 
 Each binding contains:
 
@@ -156,11 +156,11 @@ Free-tier limit: each variant can only involve one display; multi-display varian
 
 ## 2. System preset hotkeys
 
-Corresponding settings page: **Hotkeys** (the left column has three sections: "prefix key", "Action chords", "Advanced").
+Corresponding settings page: **Hotkey** (sections in order: "Prefix key", "Silent action hint", "Action chords", "Advanced"; "Advanced" is collapsed by default).
 
 gmux is a **prefix + chord** system: press prefix first to enter "wait for second key" state, then press a key to fire an action. Prefix defaults to `Ctrl+M`; every built-in action requires prefix first.
 
-> The "Settings → Hotkeys" page lets you change prefix, change each action's second key, and adjust timeouts; the values listed below are the **first-launch defaults**.
+> The "Settings → Hotkeys" page lets you change prefix, change or clear each action's second key, and adjust timeouts and advanced options; the values listed below are the **first-launch defaults**. Changes are written to the config and reloaded immediately — no restart needed.
 
 > **Each item has its own detailed doc** describing every possible usage branch, cancel condition, and rejection condition. Click the action name in the table below to jump.
 
@@ -169,12 +169,12 @@ gmux is a **prefix + chord** system: press prefix first to enter "wait for secon
 | Setting | Default | Effect |
 |---|---|---|
 | [`prefix`](hotkeys/prefix-en.md) | `Ctrl+M` | The master switch that enters "wait for chord" state |
-| Enable Win key as modifier | Off | Tick to allow Win to be a prefix modifier |
-| PREFIX timeout | 2000 ms | Max time to wait for the second key after prefix |
+| Allow Win key as modifier | Off | Windows only; tick to allow Win as a prefix modifier (macOS uses Command / Option / Control / Shift and hides this option) |
+| PREFIX timeout | 2000 ms | Max time to wait for the second key after prefix; settings floor 500 ms, macOS runtime cap 10000 ms (no upper cap on Windows) |
 
-**How to change**: in "Hotkeys → prefix key", click the edit button and press a new combination to save. Prefix must include at least one modifier (Ctrl / Alt / Shift / Win); bare letters or digits are rejected.
+**How to change**: in "Hotkeys → Prefix key", click the edit button and press a new combination to save. The Settings capture requires at least one modifier: Ctrl / Alt / Shift on Windows (Win after ticking the box), Command / Option / Control / Shift on macOS; bare letters or digits are rejected. Changes take effect immediately, no restart needed.
 
-> Tip: if the tray icon turns red, the prefix has been hijacked by another app; pick a different combination or close the offender first, then click "Retry prefix" in the tray.
+> Tip: if the tray icon turns red, the prefix is not active — on Windows the combination is usually grabbed by another app; on macOS it may also mean the Accessibility permission is missing. Pick a different combination or deal with the offender, then click "Retry prefix" in the tray; on macOS gmux also retries automatically every 2 seconds once permission is granted.
 
 Full doc: [hotkeys/prefix-en.md](hotkeys/prefix-en.md)
 
@@ -184,9 +184,11 @@ After pressing prefix, type the binding key to fire the corresponding layout:
 
 | Key sequence | Effect |
 |---|---|
-| `prefix` `<binding key>` | Fires `bindings.<key>` (`0-9`, `a-z`, `F1`–`F24`, a named key, or OEM punctuation) — the engine picks a matching variant and places windows accordingly |
+| `prefix` `<binding key>` | Fires `bindings.<key>` (`0-9`, `a-z`, `F1`–`F24`, a named key, or OEM punctuation) — the engine picks the first variant matching the current display set and places windows accordingly |
 
-A binding's current key shows in the left column of the Layouts page (e.g. `⌃M·1` means Ctrl+M then 1). For details on binding-trigger semantics (including prefix-mode cancellation) see [hotkeys/prefix-en.md](hotkeys/prefix-en.md).
+The engine first matches a variant whose profile exactly matches the current display set, then a strict subset match (ignoring extra displays); variants that need more displays or don't match are skipped. The free tier only considers the first single-display profile; the 10th and later configured bindings are locked (unmatched configured bindings still consume an index), while synthetic snapshot bindings neither count nor get locked.
+
+The binding row in the Layouts left column always displays `⌃M·<key>` (that label does not follow a custom prefix); the Help page uses the current prefix. For details on binding-trigger semantics (including prefix-mode cancellation and pass-through) see [hotkeys/prefix-en.md](hotkeys/prefix-en.md).
 
 ### 2.3 Layout navigation actions
 
@@ -194,62 +196,91 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`next_layout`](hotkeys/next-layout-en.md) | `n` | `Ctrl+M n` | Cycle forward through available configured layouts and snapshots in original order |
-| [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Cycle backward through the same sequence, including snapshots |
-| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recent configured layouts or snapshots |
-| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-apply the current configured layout or snapshot; ignores temporary tiling layouts |
-| [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | Show desktop / restore (system-level Win+D equivalent, but routed through prefix) |
-| [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | List layouts and snapshots; hjkl to select, Tab to sort, d to delete a snapshot, Enter to confirm |
-| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes them all |
-| [`tile_recent`](hotkeys/tile-recent-en.md) | `t` | `Ctrl+M t` | Tiles the N most recently used windows; press a digit within 1 s to pick N |
-| [`save_layout`](hotkeys/save-layout-en.md) | `s` | `Ctrl+M s` | Save the current window arrangement as an in-memory snapshot, added to prefix+n/p/l and prefix+w navigation |
+| [`next_layout`](hotkeys/next-layout-en.md) | `n` | `Ctrl+M n` | Cycle forward through usable configured layouts and in-memory snapshots in original order; every step needs a full `prefix+n` |
+| [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Cycle backward through the same sequence; every step needs a full `prefix+p` |
+| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recently successfully recorded configured layouts or snapshots; temporary tiling layouts are not recorded |
+| [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | List configured layouts and snapshots; hjkl select, Tab toggles Recent/Original order, Space toggles detail, `/` search (pinyin supported), d deletes a snapshot, Enter confirms |
+| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes windows (card removed, OSD stays open); `/` search |
+| [`tile_recent`](hotkeys/tile-recent-en.md) | `t` | `Ctrl+M t` | Tile the N most recently used windows across displays; within 1 s press digit 1–9 (0 = 10), Enter for the default, or Esc to cancel |
+| [`save_layout`](hotkeys/save-layout-en.md) | `s` | `Ctrl+M s` | Save the current arrangement as an in-memory snapshot (lost on restart), added to prefix+n/p/l and prefix+w navigation; an empty capture creates no snapshot but still consumes a sequence number |
+
+Notes:
+
+- `list_layouts` and `list_apps` share `layout_list_timeout_ms` (default 30000 ms) as the OSD maximum display time; both support hjkl navigation and timeout close — see each doc for mouse-click semantics.
+- `list_apps` needs Accessibility permission on macOS; when `[engine] list_apps_switch_home` is on (the default), gmux first switches every display back to its home Space before collecting windows.
+- `tile_recent`'s default count comes from `[engine] recent_tile_count`: `"auto"` (default) gives 3/4/5 for 1/2/3 displays, 5 for 4 displays, and the display count for 5+; it can also be a fixed 1–10 value. The tiling result becomes a temporary layout.
 
 ### 2.4 Region operation hotkeys
 
 Page section: "Hotkeys → Action chords → Region operations".
 
-A "region" = one slot of one display in the current variant. For example, the top-left of a four-quadrant layout, or the left half of a left/right split. These actions all need a region selected first, or the action specifies a region. Besides entering a number with `prefix+q`, you can also left-click a window in the current layout to select its region (no OSD).
+A "region" = one slot of one display in the current variant. For example, the top-left of a four-quadrant layout, or the left half of a left/right split. Besides entering a number with `prefix+q` (digits preview, Enter or timeout commits, a second `q` enters multi-digit input for ≥10), you can also left-click a window in the current layout to select its region silently (no OSD).
+
+A selected region is not a hard prerequisite for every action: `prefix+g` requires a selected region with a window; `prefix+f / z / x / d` default to region 0 when nothing is selected; `prefix+c` uses the default split target (the largest visible region on the default display).
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`show_regions`](hotkeys/show-regions-en.md) | `q` | `Ctrl+M q <digit>` or `Ctrl+M q q <digits> Enter` | Paint every region's number on screen; press a digit to select (≥10 enters multi-digit input mode) |
-| [`cycle_region`](hotkeys/cycle-region-en.md) | `f` | `Ctrl+M f` | In the selected region, rotate the next window of the current app into place |
-| [`fullscreen`](hotkeys/fullscreen-en.md) | `z` | `Ctrl+M z` | Temporarily fullscreen the selected region; press again to restore (one fullscreen per display) |
-| [`focus_region`](hotkeys/focus-region-en.md) | `g` | `Ctrl+M g` | Jump focus + mouse to the selected region's window (does not move the window) |
-| [`split_region`](hotkeys/split-region-en.md) | `c` | `Ctrl+M c` then app picker | Add an app inside the selected region (region is split) |
-| [`close_window`](hotkeys/close-window-en.md) | `x` | `Ctrl+M x` | Close the selected region's current window (asynchronous WM_CLOSE) |
-| [`collapse_region`](hotkeys/collapse-region-en.md) | `d` | `Ctrl+M d` | Reclaim the selected region and minimize its window — does not close it, reversible |
-| [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m` or `Ctrl+M m <digit><digit>` | Swap the entire layout between two displays |
+| [`show_regions`](hotkeys/show-regions-en.md) | `q` | `Ctrl+M q <digit>`, `Ctrl+M q q <digits> Enter`, or `Ctrl+M q <action key> <digit>` | Paint every region's number on screen; digits preview/commit selection, `q` enters multi-digit mode, an action key terminates input and runs that region action immediately on that region |
+| [`cycle_region`](hotkeys/cycle-region-en.md) | `f` | `Ctrl+M f` | In the selected region (or region 0), rotate the next window of the current app into place; session window `cycle_timeout_ms` defaults to 3000 ms |
+| [`fullscreen`](hotkeys/fullscreen-en.md) | `z` | `Ctrl+M z` | Temporarily fullscreen the selected region; press again to restore (one fullscreen per display within the same binding + variant) |
+| [`focus_region`](hotkeys/focus-region-en.md) | `g` | `Ctrl+M g` | Restore the selected region's window (unminimize / unmaximize / exit native fullscreen), activate it, and move the cursor to the title bar; does not move the window into the region rectangle; success also records it for `prefix+t` recents |
+| [`split_region`](hotkeys/split-region-en.md) | `c` | `Ctrl+M c` then app picker | Split or replace the selected region (or default target) with an app; default mode comes from `split_default_mode` (default split, Tab toggles temporarily); a too-small region forces replace |
+| [`open_window`](hotkeys/open-window-en.md) | `o` | `Ctrl+M o` then app picker | Pick an app on the current/specified display and place its window temporarily on a neighbouring display (no region slot); default size is 75% of the target display's work area (`open_window_percent`, 50–100); the window enters the `prefix+o` temporary open layer |
+| [`close_window`](hotkeys/close-window-en.md) | `x` | `Ctrl+M x` | Close the selected region's (or region 0's) current window; Windows sends `WM_CLOSE`, macOS presses the AX close button; an active `prefix+o` temporary layer takes precedence on the stack top |
+| [`collapse_region`](hotkeys/collapse-region-en.md) | `d` | `Ctrl+M d` | Reclaim the selected region (or region 0) and minimize its window (Windows `SW_MINIMIZE`, macOS `AXMinimized`) — does not close it; region occupancy is reclaimed immediately, split children merge, and the window can be restored from the taskbar/Dock but layout occupancy is not restored automatically |
 
-`swap_displays` has the most chord branches; the full three usages (mm / m+digit+digit / cancel) are documented in [hotkeys/swap-displays-en.md](hotkeys/swap-displays-en.md).
+Notes:
 
-### 2.5 Help
+- On a snapshot scene, `show_regions`, `cycle_region`, `fullscreen`, `focus_region`, `split_region`, `close_window`, and `collapse_region` have no effect; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
+- Periodic reclamation is driven by `region_cleanup_interval_ms` (default 1000 ms): regions whose windows are dead are always reclaimed; a minimized split child is merged when its root subtree still has a normal window; minimizing an entire lone top-level region does not trigger reclamation.
+
+### 2.5 Display and other actions
+
+"Displays" group (page section: "Hotkeys → Action chords → Displays"):
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`open_help`](hotkeys/open-help-en.md) | `?` | `Ctrl+M ?` | Open the "Help / cheatsheet" window; in the engine `?` is equivalent to `/`, no Shift required |
+| [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m`, `Ctrl+M m <digit><digit>`, `Ctrl+M m <digit> Enter`, or `Ctrl+M m <digit> o` | Swap the entire layout between two displays: `mm` quick swap (uses configured `quick_swap`, otherwise physical displays 0/1), two digits swap directly, digit+Enter swaps with the default display, digit+o sets a sticky target and opens the `prefix+o` picker on that display |
 
-When the Settings window is showing, `F1` also opens the Help page directly.
+"Other" group (page section: "Hotkeys → Action chords → Other"):
 
-### 2.6 Advanced timing
+| Action | Default key | Full sequence | Effect |
+|---|---|---|---|
+| [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | System-level show desktop / restore: Windows uses Shell COM `ToggleDesktop`; macOS synthesizes F11 (needs Accessibility permission) |
+| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-run the current configured layout or snapshot; clears the current scene's selection, configured-layout temporary fullscreen and live split, and the global cycle session; skipped for `prefix+a` / `prefix+t` temporary layouts |
+| [`open_help`](hotkeys/open-help-en.md) | `?` | `Ctrl+M ?` | Open the Settings window's Help page (focus and navigate if already open); `?` normalizes to `/` in the engine, no Shift required |
 
-"Hotkeys → Advanced" lets you adjust four ms-level timeouts and the launch concurrency cap:
+Notes:
+
+- With the Settings window focused, `F1` jumps to the Help page; except on `/about`, `/oss`, and during prefix capture.
+- `show_desktop` clears the `prefix+o` temporary open layer first; `restore` also clears it on trigger even if restoration is then skipped or rejected.
+- `swap_displays` works on configured layouts, snapshots, and temporary layouts; snapshots are resubmitted with the new display ownership.
+
+### 2.6 Advanced settings
+
+"Hotkeys → Advanced" is collapsed by default and holds timeouts, the launch concurrency cap, and the following behaviour options:
 
 | Setting | Default | Effect |
 |---|---|---|
-| Cycle timeout (`cycle_timeout_ms`) | 3000 ms | Max interval for repeated next/prev presses to count as the same cycle session |
-| LAYOUT LIST OSD limit (`layout_list_timeout_ms`) | 30000 ms | Auto-close time for the `list_layouts` OSD |
-| Post-command input timeout (`input_timeout_ms`) | 3000 ms | Per-key timeout after the command key for prefix+q region select and prefix+m display swap; resets on each key |
-| REGION OSD cleanup interval (`region_cleanup_interval_ms`) | 1000 ms | Internal cleanup tick for the region OSD |
-| Max parallel launches (`max_parallel_launches`) | 0 (auto) | How many apps to cold-start in parallel for one binding trigger; 0 = auto-compute by CPU, 1–32 = fixed |
+| Window cycle timeout (`cycle_timeout_ms`) | 3000 ms | Session window for `prefix+f` to cycle windows in the same region (settings floor 500 ms); not used by next/prev |
+| LAYOUT LIST OSD duration (`layout_list_timeout_ms`) | 30000 ms | Max display time for the `prefix+w` layout list and `prefix+a` app list OSDs; settings floor 2000 ms, runtime floor 500 ms, macOS cap 10000 ms |
+| Post-command input timeout (`input_timeout_ms`) | 3000 ms | Key timeout for `prefix+q` region selection and `prefix+m` display swap; resets on each key during region selection, but not after the first digit in the swap stage; floor 500 ms, macOS cap 10000 ms (no cap on Windows); legacy alias `region_input_timeout_ms` is still read |
+| Region cleanup probe interval (`region_cleanup_interval_ms`) | 1000 ms | Interval for periodically probing and reclaiming stale regions (dead windows are always reclaimed; minimized split children merge when a sibling is normal); settings floor 200 ms |
+| Launch concurrency limit (`max_parallel_launches`) | 0 (auto) | How many apps to cold-start in parallel for one binding trigger; 0 = auto-compute by CPU, 1–32 = fixed |
+| Open size (target display) (`open_window_percent`) | 75% | Size of the `prefix+o` window as a percentage of the target display's work area (50–100; 100 = fill) |
+| App picker default mode (`split_default_mode`) | `split` | Default mode of the `prefix+c` app picker: `split` divides the region / `replace` swaps the window in place; Tab toggles temporarily while picking; a region too small to split forces `replace` |
 
-### 2.7 Silent operation toast
+> `picker_timeout_ms` (default 10000 ms, floor 500 ms, macOS cap 10000 ms) is used by the `prefix+c` / `prefix+o` app pickers and can only be edited in the config file — the Settings page has no input for it.
 
-When "Hotkeys → Silent operation toast" is on, pressing a hotkey but failing the precondition (no available layout, region too small, no region selected, etc.) shows a short one-line toast in the center of the default display, so you don't think "nothing happened" when you were actually silently dropped. The same toast only fires once per 3 seconds.
+### 2.7 Silent action hint
+
+"Hotkeys → Silent action hint" is on by default: when a hotkey is pressed but preconditions are not met (e.g. no available layout, split has no apps or needs a layout first, no apps to open for a window, `prefix+m` swap preconditions not met), a short one-line hint appears in the center of the anchored display's work area (focused window's display → cursor's display → configured default display), so you don't think "nothing happened" when it was silently dropped. The same hint appears at most once every 3 seconds; when off, these silent paths only log.
+
+Not every failure is controlled by this switch: Accessibility permission revoked, macOS show-desktop unavailable, home-Space switch failure / missing shortcut, temporary window changed, snapshot save / empty capture / no restorable windows, etc. are still shown directly. A too-small region for `prefix+c` no longer emits a "region too small" hint; it locks to `replace` and opens the picker.
 
 ### 2.8 One-click reset to defaults
 
-The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, every timeout, and all 14 action chords back to the first-launch defaults. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
+The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, the 5 timeout fields (`timeout_ms`, `cycle_timeout_ms`, `layout_list_timeout_ms`, `input_timeout_ms`, `region_cleanup_interval_ms`), and all 19 action chords back to their first-launch defaults (it also removes the deprecated `region_input_timeout_ms`). Other settings such as the silent-hint toggle, `open_window_percent`, `split_default_mode`, and `picker_timeout_ms` are left unchanged. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
 
 ---
 
@@ -257,10 +288,12 @@ The "Reset to defaults" button at the top right of the Hotkeys page resets prefi
 
 | Sidebar entry | Main effect |
 |---|---|
-| **App matching (System page bottom, expand "Advanced")** | View each registered app's launch method and window-matching signal; re-match after a window's shape changes |
+| **App Match** (Windows sidebar) | View each registered app's launch method and window-matching signal; re-match after a window's shape changes |
 | **System → Language** | Change the UI language (follow system / 中文 / English / 日本語) |
+| **System → Engine** | Toggle auto-spawn when a window slot lacks windows and switch to home Space before the app list; adjust the snapshot visibility threshold and recent window tile count |
 | **System → Logs** | Set log level, directory, rotation policy; export the diagnostics zip |
-| **Help** | Quick reference for the current prefix, every binding's trigger key, every action chord — handy after editing hotkeys |
+| **License** (builds with license activation, e.g. macOS) | View license/trial state and activate or renew |
+| **Help** | Quick reference for the current prefix, visible bindings' trigger keys, and all enabled action chords grouped by action (click to open each doc) — handy after editing hotkeys |
 
 ---
 

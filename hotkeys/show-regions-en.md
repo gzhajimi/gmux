@@ -10,9 +10,9 @@ title: prefix+q — Select a region
 
 `prefix+q` opens region selection: it paints each region's number onto the screen and enters region-selection input mode. You can either **just select a region** (type the number, then `Enter`/pause), or **select-and-act in one chord** — in either order: **number first** (`q→digit→action key`, recommended) or **action first** (`q→action key→digit`, the old order, retained). It is not a required prerequisite for every region action: `f / z / g / c / x / d` each have their own no-selection default behavior (see "What if I never selected a region"), and you can also left-click a window in the layout to switch the selection (see the next section).
 
-> **Snapshot scenes:** this action is a complete no-op on a snapshot — no OSD, no region input mode, no toast. A snapshot has no live layout and no editable regions; a left-click likewise cannot match a region there (recent-window recording still happens). Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. Switching to a snapshot does not clear the previous layout's selection memory; deleting a snapshot clears the selection records under the deleted snapshot's binding. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** this action is a complete no-op on a snapshot — no OSD, no region input mode, no toast. A snapshot has no live layout and no editable regions; a left-click likewise cannot match a region there (recent-window recording still happens when the click resolves and filters as a normal app window). Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. Switching to a snapshot does not clear the previous layout's selection memory; deleting a snapshot clears the selection records under the deleted snapshot's binding. See [Save a snapshot](save-layout-en.md).
 
-> Default chord: `q` · Config key: `show_regions` · Change in Settings → Hotkeys → Region operations
+> Default chord: `q` · Config key: `show_regions` · Change in Settings → Hotkeys → Action chords → Region operations
 
 ---
 
@@ -34,7 +34,7 @@ The temporary layout formed by `prefix+a` (app-list tiling) or `prefix+t` (recen
 You can skip `prefix+q`: **left-click a window in the current layout**. As long as it is the window of some visible leaf in the current scene's live layout, its region becomes the "selected region" in the background — no OSD, no highlight refresh, no toast. Then press `prefix+f / z / g / c / x / d` and it applies to that region.
 
 - The click itself behaves normally (activates the window); it is only observed. It does not cancel region-selection input mode (only picker-style phases are canceled by mouse clicks), but if the click switches the foreground app, the foreground-switch auto-cancel still applies.
-- Matching searches the current scene's (including temporary layouts) live-layout visible leaves in ascending id order, and **when the same window maps to several leaves, picks the smallest id**. Clicking the desktop, the taskbar, a window outside the current layout, a snapshot scene (no live layout), or when no layout has been triggered **does not** change the existing selection (recent-window recording still happens).
+- Matching searches the current scene's (including temporary layouts) live-layout visible leaves in ascending id order, and **when the same window maps to several leaves, picks the smallest id**. Clicking the desktop, the taskbar, a window outside the current layout, a snapshot scene (no live layout), or when no layout has been triggered **does not** change the existing selection. Recent-window recording depends on resolving and filtering a normal app window: an ordinary app window outside the current layout is still recorded, while system shell windows such as the desktop and taskbar are excluded by the recent-window filter (and on macOS, a click that resolves no window is not recorded either).
 - Windows uses the mouse hook to resolve the hit to a root window; if the root window's owner is another top-level window (for example, the Win11 UWP shell), it follows the owner up one hop. macOS resolves the window identity at the click coordinates via AX in the event tap (pid + exact window ID); if no window can be resolved (desktop, Dock, unresponsive AX, private API unavailable, etc.), that click **neither updates the selection nor records a recent window**.
 - Coexists with `prefix+q` — both write the same selection memory (see "How long the selection sticks" below).
 
@@ -76,7 +76,7 @@ press 3              ← type the number (multi-digit OK)
 press z              ← action key; runs the action on region 3 immediately (here z = fullscreen)
 ```
 
-- The action key also **terminates the number input** — pressing it commits the selection and runs the action immediately; no `Enter` needed. If that region was just previewed, the OSD hides and then the action runs without flashing again (otherwise it takes the normal valid-commit flash and then runs).
+- The action key also **terminates the number input** — pressing it commits the selection and runs the action immediately; no `Enter` needed. If that region was just previewed, the OSD hides and the action runs without flashing again; otherwise it takes the normal valid-commit flash path (closing on the commit flash schedule) and runs the action simultaneously.
 - The valid action keys are the chords of the six region actions (using their **current bound keys**, so rebinding carries over; actions cleared/disabled in Settings don't count):
   `g` focus · `f` cycle windows · `z` fullscreen · `d` reclaim · `c` split · `x` close.
 - Selection after execution: `f` / `z` / `g` **do not rewrite** selected_region (an existing selection stays, and with no selection it stays empty — it is not auto-written to region 0); on split success `c` moves the selection to the right/bottom child where the new window lives (the second of the two newly allocated ids), and in replace mode it selects the replaced target; `x` / `d` reclaim the target region and clear the selection of the target and of any region removed/renumbered during cleanup (selections of other unaffected regions are kept).
@@ -94,10 +94,10 @@ press z              ← choose the action to run first (here z = fullscreen)
 press 3              ← then the digit; selects region 3 and fullscreens it immediately
 ```
 
-- With the action key first, **a single digit fires instantly** (no `Enter` or second `q`): pressing the digit commits the selection and runs the action, with no per-digit preview; a valid commit flashes through the normal commit path and then executes.
+- With the action key first, **a single digit fires instantly** (no `Enter` or second `q`): pressing the digit commits the selection and runs the action, with no per-digit preview; a valid commit flashes through the normal valid-commit path (closing on the commit flash schedule) and runs the action immediately.
 - For numbers ≥ 10: after the action key, press a second `q` to enter the multi-digit accumulator (quiet mode; digits are **not** previewed), type the digits, then commit and execute with `Enter` or by pausing for the timeout — `prefix` → `q` → `z` → `q` → `1` `2` → `Enter`.
 - `Esc` cancels. Pressing an action key again after the action key (same or another), or pressing a disabled action key (its hotkey was cleared in Settings), cancels as an invalid key (see Pattern 4).
-- `q` takes priority as the multi-digit entry: before entering the multi-digit accumulator, even if a region action is currently bound to `q`, pressing `q` in the action-first order only enters the multi-digit accumulator; only with the number first, already in multi-digit mode with a non-empty buffer can `q` match as an action key.
+- `q` takes priority as the multi-digit entry: before entering the multi-digit accumulator (whether number-first or action-first, and regardless of whether a region action is currently bound to `q`), pressing `q` only enters the multi-digit accumulator; only with the number first, already in multi-digit mode with a non-empty buffer, and no action key chosen yet can `q` match as an action key.
 
 ### Pattern 4: cancel
 
@@ -106,11 +106,11 @@ Ways to cancel after `prefix+q` (canceling does not modify selected_region):
 - Press `Esc`: cancel; OSD closes.
 - Press `Backspace`: treated as a normal cancel (**not** deleting typed digits); OSD closes. Windows passes it through to the focused window; the macOS event tap swallows it.
 - Press `Enter`: with an empty buffer it cancels (after explicitly entering multi-digit mode with a second `q`, Windows swallows this empty `Enter`; otherwise Windows passes it through); with digits in the buffer it commits (selection only; if an action key came first, that action also runs).
-- Other invalid keys (unbound/unrecognized key, a repeated action key, a disabled action key, another `q` with an implicit/explicit empty buffer, etc.): cancel; OSD closes. Windows **passes the key through to the focused window**; the macOS event tap swallows every key captured during selection mode (including `Esc`, `Backspace`, commit keys, and cancel keys). On macOS, keys that map to no token (arrows, F keys, etc.) are swallowed but **do not cancel** — selection mode keeps waiting and the original deadline continues. On Windows, pressing a pure modifier key does not enter the selection state machine at all: it passes through without canceling or resetting the timer.
+- Other invalid keys (an unbound/unrecognized key, a repeated action key, a disabled action key, another `q` while already in the multi-digit accumulator with an empty buffer, or a `q` in a non-empty multi-digit buffer that cannot match an action key, etc.): cancel; OSD closes. Windows **passes the key through to the focused window**; the macOS event tap swallows every key captured during selection mode (including `Esc`, `Backspace`, commit keys, and cancel keys). On macOS, keys that map to no token (arrows, F keys, etc.) are swallowed but **do not cancel** — selection mode keeps waiting and the original deadline continues. On Windows, pressing a pure modifier key does not enter the selection state machine at all: it passes through without canceling or resetting the timer.
 - Wait for a timeout — two cases:
   - **No number typed yet** (right after `prefix+q`, action-first before any digit, or after a second `q` before any digit): the input timeout (`input_timeout_ms`, default 3000 ms) cancels.
   - **A number already typed**: the input timeout (`input_timeout_ms`, default 3000 ms) applies, and timing out **submits the typed number as the selection** (selection only; if an action key came first, that action runs too) — it does **not** cancel. Each digit resets the timeout.
-- Switching the foreground window/app, display hot-plug, config reload, or licensing tier recompile auto-cancels the current input session (on Windows, real work-area/display geometry changes do too); gmux's own OSD window and its own app activations do not count as foreground switches. Manually "Detect displays" does not cancel an in-progress input session, but it does clear selection memory (see below).
+- Switching the foreground window/app, display hot-plug, config reload, or licensing tier recompile auto-cancels the current input session (on Windows, real work-area/display geometry changes do too); on Windows gmux's own OSD window does not count as a foreground switch, and on macOS gmux's own app activations are ignored. Manually "Detect displays" does not cancel an in-progress input session, but it does clear selection memory (see below).
 
 ---
 
@@ -162,6 +162,6 @@ If a typed number is not a valid leaf of the current layout (out of range, in a 
 |---|---|---|
 | Timeout before any number is typed (including action-first before a digit, and after `q` before a digit) | `3000 ms` | Hotkeys → Advanced → Post-command input timeout (`input_timeout_ms`; the old alias `region_input_timeout_ms` is still accepted) |
 | Number input timeout (reset on each digit; pausing commits; with action-first it commits and executes) | `3000 ms` | Hotkeys → Advanced → Post-command input timeout (`input_timeout_ms`) |
-| Periodic region cleanup interval (probes and reclaims regions for dead/qualifying minimized windows; not OSD refresh) | `1000 ms` | Hotkeys → Advanced → REGION OSD cleanup interval (`region_cleanup_interval_ms`) |
+| Periodic region cleanup interval (probes and reclaims regions for dead/qualifying minimized windows; not OSD refresh) | `1000 ms` | Hotkeys → Advanced → Region cleanup probe interval (`region_cleanup_interval_ms`) |
 
 The effective minimum for `input_timeout_ms` is 500 ms; macOS caps it at 10000 ms, Windows has no cap. The cleanup interval has a 200 ms minimum in the Settings UI. The OSD flash schedule is fixed (0/120/200/320/400/520 ms, three on/off cycles; previews hold at 600 ms, commits hide after 900 ms), independent of the input timeout.

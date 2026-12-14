@@ -70,7 +70,7 @@ Platform differences:
 Switching to another ordinary layout or binding does **not** proactively clear the session; however, if `f` was successfully pressed to advance a cycle in another binding or region while away, the session has been replaced and returning starts fresh (a silent attempt with too few candidates also discards the old session; a failed placement restores the previous session). Sessions are also cleared or invalidated by these events:
 
 - `prefix+r` (restore); in a temporary tile scene restore itself is skipped, but leaving a temporary scene also clears the session.
-- Display swap (`prefix+m` or a profile's `quick_swap`) completing.
+- Display swap (`prefix+m` or a profile's `quick_swap`) completing (in a snapshot scene, if no windows were rewritten and the snapshot was not resubmitted, the session is not cleared).
 - Replacing a region's window (replace), or pruning/cleanup invalidating a region id.
 - Switching to/submitting a snapshot, snapshot delete, config reload, recompile triggered by a license tier change, and display topology re-detection.
 

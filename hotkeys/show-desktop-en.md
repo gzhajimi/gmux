@@ -44,5 +44,5 @@ Press `prefix+space` directly; no second key required. Firing clears the tempora
 |---|---|
 | Platform | Attempted on both Windows and macOS; does not depend on gmux state such as layout / selected_region (not blocked in a snapshot scene or while tiling is in flight) |
 | Windows COM call fails | The action returns Err; logged only, no toast / OSD feedback |
-| macOS lacks Accessibility permission, or F11 event construction fails | The action returns Err and logs; also shows a toast: "Show Desktop is not supported on macOS yet" / "Coming in a later release" (legacy copy, even though macOS now implements it) |
+| macOS lacks Accessibility permission, or F11 event creation/posting fails | The action returns Err and logs; also shows a toast: "Could not toggle Show Desktop" / "Requires Accessibility permission, or the synthesized F11 was not handled" |
 | Chord cleared or rebound | `prefix+space` no longer fires `show_desktop`; edit it in Settings → Hotkeys → Other or `[actions] show_desktop` |

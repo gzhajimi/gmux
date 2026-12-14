@@ -69,7 +69,7 @@ prefix 是 gmux 一切快捷键的总开关。所有内置动作和绑定触发�
 - 右键托盘 → **重试 prefix** 会对当前 prefix 重新注册；该菜单项只在 Disabled 时可用。
 - macOS 缺权限时，后台每 2 秒检查一次授权，授权后自动重试注册，不必手动点菜单。
 - 或者去「设置 → 快捷键」换一个不冲突的组合。
-- 修改 prefix 后若新组合注册失败：原本是 Active 时，会先尝试恢复旧 prefix（Windows 弹错误消息框，macOS 只记日志）；恢复也失败，或原本已是 Disabled 时，进入/保持 Disabled。
+- 修改 prefix 后若新组合注册失败：原本是 Active 时，会先尝试恢复旧 prefix（Windows 弹错误消息框，macOS 只记日志）；恢复也失败，或原本已是 Disabled 时，进入/保持 Disabled。配置文件已经写入新值，但引擎在这次重载失败时继续保留旧配置。
 
 ---
 
@@ -89,8 +89,8 @@ prefix 是 gmux 一切快捷键的总开关。所有内置动作和绑定触发�
 - 开启时，部分「动作没有效果」的路径会显示短提示卡片（有些带第二行说明），默认约 **2.5 秒**。例如：触发没有匹配当前显示器变体的绑定（「当前显示器无匹配的变体」）、没有活动布局时切换/拆分布局、拆分非叶子区域、未配置应用、应用选择无匹配、`prefix+o` 指定不存在的显示器、快速交换的前置条件不满足等。
 - 同一种消息 3 秒内最多显示一次（按消息 key 去重，与占位符内容无关）；即便不显示，引擎也会写一条 `silent-op feedback` 日志。
 - 卡片显示在锚定显示器的工作区中央：通常按「焦点窗口所在显示器 → 鼠标所在显示器 → 配置的默认显示器」选取；已打开的 `prefix+o` 选择面板的无匹配提示留在该面板所在显示器。
-- 关闭开关后，上述静默提示都不再显示（日志保留），但静默提示路径之外的反馈不受影响：例如 `ax_permission_lost`、macOS 的 `show_desktop_unsupported`、主屏桌面切换失败（`prefix+a`/`prefix+t`/保存布局等，`home_shortcut_required`/`desktop_unavailable`）、临时窗口失效（`open_temp_stale`）、保存布局成功/空快照（`snapshot_saved`/`snapshot_empty`）仍会直接显示。
-- 即使开关打开，也有失败不会弹静默提示：`focus_region` 未选区域或槽位内没有窗口（只记日志）；`split_region` 遇到太小无法拆分的区域（不会弹「区域太小」，而是锁定为 Replace 模式打开应用选择器）；免费版被锁定的第 10 个及之后绑定；没有任何动作或绑定匹配的 chord（只记日志）。
+- 关闭开关后，上述静默提示都不再显示（日志保留），但静默提示路径之外的反馈不受影响：例如 `ax_permission_lost`、macOS 的 `show_desktop_unsupported`、无法返回目标显示器桌面或缺少「切换到桌面 N」快捷键（`desktop_unavailable`/`home_shortcut_required`，出现在 `prefix+a`、`prefix+t`、保存布局、临时交换等路径）、临时窗口失效（`open_temp_stale`）、保存布局成功/空快照（`snapshot_saved`/`snapshot_empty`）仍会直接显示。
+- 即使开关打开，也有失败不会弹静默提示：`focus_region` 未选区域或槽位内没有窗口（只记日志）；`split_region` 遇到太小无法拆分的区域（不会弹「区域太小」，而是锁定为 Replace 模式打开应用选择器；若完全没有配置应用则显示 `split_no_apps` 提示）；免费版被锁定的第 10 个及之后绑定；没有任何动作或绑定匹配的 chord（只记日志）。
 
 ---
 
