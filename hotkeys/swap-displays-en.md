@@ -8,50 +8,63 @@ title: prefix+m — Swap displays
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+m` **shifts the entire current layout** to another display: every region originally on display A (windows, categories, apps and all) moves to display B, and vice versa.
+`prefix+m` swaps what is on two displays: in a configured layout it swaps the two displays' regions (windows, categories, and apps included), in a temporary scene it swaps the two displays' root-region groups and windows, and in a snapshot scene it swaps which of those two displays the saved windows belong to.
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **How it behaves depends on the scene type:** all three scene types support swapping, but the behavior differs:
+> - **Configured layout**: swaps the current binding's regions on the two displays, recomputes slot geometry for the new displays, and re-applies. Split children are translated by the difference in the two displays' work-area origins (only approximate when the displays differ in size).
+> - **Temporary scene**: moves the root regions (with their whole subtrees) on the two displays to the opposite display as a group and regrids them in the target display's work area; `mm` always swaps displays 0 and 1 and does not use `quick_swap`. On macOS both displays are first returned to the home desktop (on failure a hint is shown and the scene stays unchanged); Windows moves the windows directly.
+> - **Snapshot scene**: rewrites the ownership of windows belonging to the two displays in the current snapshot, then re-applies through the normal snapshot restore path; if there is nothing to swap it only logs and does not re-submit. See [Save a snapshot](save-layout-en.md).
 
-> Default chord: `m` · Config key: `swap_displays` · Change in Settings → Hotkeys → Region operations
+> Default chord: `m` · Config key: `swap_displays` · Change in Settings → Hotkeys → Displays
 
 ---
 
 ## Four usage patterns
 
-After `prefix+m` enters swap mode, what you press next determines which of four branches you take:
+After `prefix+m` enters swap mode, what you press next performs one of four actions, or cancels:
 
 | Next key | Branch | Use case |
 |---|---|---|
-| Press `m` again | **Quick swap (mm)** | Swap the two displays configured as quick_swap in the display profile; great for two displays you frequently flip between |
-| Digit `N1` then digit `N2` | **Explicit swap (m+digit+digit)** | Swap two displays by their explicit display numbers; needed when you have three or more displays |
-| Digit `N` then `Enter` | **Swap with default (m+digit+Enter)** | Swap the chosen display with the default display; only one number to remember |
-| Digit `N` then `o` | **Open on display (m+digit+o)** | Open the app picker on display `N` (0-based number shown on the OSD) and set it as the sticky target for future `prefix+o` presses; see [prefix+o — Open window](open-window-en.md) |
-| `Esc` / any other key / nothing | **Cancel** | Close the OSD without swapping |
+| Press `m` again | **Quick swap (mm)** | In a configured layout, swaps the `quick_swap` pair (or current physical displays 0/1 if unset); temporary and snapshot scenes always swap displays 0/1; great for two displays you frequently flip between |
+| Digit `N1` then digit `N2` (each 0–9) | **Explicit swap (m+digit+digit)** | Swap two displays by their explicit display numbers; needed when you have three or more displays |
+| Digit `N` (0–9) then `Enter` | **Swap with default (m+digit+Enter)** | Swap the chosen display with the default display; only one number to remember |
+| Digit `N` (0–9) then `o` | **Open on display (m+digit+o)** | Open the app picker on display `N` (0-based number shown on the OSD) and set it as the sticky target for future `prefix+o` presses; see [prefix+o — Open window](open-window-en.md) |
+| `Esc` / invalid key for the current stage / nothing (timeout) | **Cancel** | Close the OSD without swapping |
 
-The "display-number OSD" (each display shows its number + resolution in the center) only appears **120 ms** after entering swap mode. This delay means users hitting `mm` quickly **never see the OSD flicker**.
+The "display-number OSD" normally appears **120 ms** after entering swap mode; if a first digit is pressed within 120 ms it is sent immediately (see Pattern 2). When the OSD is shown, the large 0-based number and label (`EDID  WxH`) for each display are built from the current display list. This delay means users hitting `mm` quickly **never see the OSD flicker**. The numbered OSD does not hide on its own; it closes when the swap runs, is cancelled, or times out.
 
 ---
 
 ## Pattern 1: quick swap (`prefix+m m`)
 
-The most common pattern. **No need to remember numbers**; press m twice to swap.
+The most common pattern. **No need to remember numbers**; press m twice to swap. Which two displays are swapped depends on the scene type.
 
 ### Which two displays?
 
-- If the currently active **display profile** has `quick_swap` set (in Settings → Display Profiles, the editor's "prefix+mm display pair" field at the bottom), those two are swapped.
-- If quick_swap isn't set, the default is to swap the **first two displays** in the profile (list indices 0 and 1).
-- If fewer than 2 displays are connected → silently refused.
+**Configured layout:**
+
+- Starting from the currently active binding, the engine picks a variant against the currently connected displays: an exact match for the current display set wins; otherwise a subset match is used; within a pass, the first variant in declaration order wins. Free tier only considers its effective single-display profile.
+- It takes `quick_swap` from that variant's display profile; a follower profile inherits its source's `quick_swap` with display names remapped to the follower's own names. The two names resolve against the current physical displays.
+- Without `quick_swap`, it swaps the **physical displays at indices 0 and 1 in the current display list** (not the first two displays in the profile order).
+- Settings location: Settings → Display Profiles → open a profile editor → expand the collapsed **Advanced** section → set the "prefix+mm display pair" field. The field only appears when the profile preview has at least 2 displays; on a follower profile it is disabled and inherited from the source. Config validation requires exactly two distinct display names that belong to the profile.
+- Fewer than 2 connected displays: with 1 display a silent toast "Quick swap needs 2+ displays" is shown; with 0 displays only a log entry is written.
+- If no variant matches the current displays, a `quick_swap` label cannot resolve to a physical display, or no layout has ever been triggered, the swap is refused with the corresponding silent toast (see "Rejection conditions" below).
+
+**Temporary / snapshot scenes:**
+
+- `mm` always swaps **displays 0 and 1**, ignoring `quick_swap` and profile order.
+- With fewer than 2 displays it is refused with the same hint rules as above; with no root regions to move in a temporary scene or no snapshot windows belonging to those displays, it only logs.
 
 ### OSD behavior
 
-- **Within 120 ms `mm`**: the OSD hasn't shown yet, the entire flow is **completely free of visual disruption**.
-- **More than 120 ms before the second m**: the OSD has already appeared; the engine hides it before performing the swap to avoid the "single flash".
+- **Finish `mm` within 120 ms**: the OSD has not been sent yet; the whole flow is **completely free of visual disruption**.
+- **Press the second m after 120 ms**: the OSD has already appeared; the engine hides it first, then swaps, to avoid a "flash".
 
 ---
 
 ## Pattern 2: explicit swap (`prefix+m N1 N2`)
 
-Press `prefix+m`, wait 120 ms for the display-number OSD, then press two digits.
+Press `prefix+m`, wait 120 ms for the display-number OSD, then press two digits (each a single `0`–`9` key; multi-digit display numbers are not supported).
 
 ```
 press prefix
@@ -63,21 +76,21 @@ press 2              ← second display (dst); swap fires immediately
 
 ### Reading the numbers
 
-Each display's center shows a number (starting from 0) and resolution on the OSD. These numbers also match the numbers shown when you press "Re-detect" on the Displays page.
+On the OSD, each display's center shows its 0-based number and the label `EDID  WxH`. Numbers are generated in the current display enumeration order, and match the numbered OSD shown by "Re-detect" on the Displays page.
 
 ### What if the first digit comes very fast
 
-If you press the first digit within 120 ms (for example, `prefix m 1 2` typed quickly), the engine **immediately sends the OSD** so you can see the highlight clearly, then waits for the second digit.
+If the first digit arrives within 120 ms (for example `prefix m 1 2` typed quickly), the engine **immediately sends the display-number OSD** instead of waiting out the 120 ms, then waits for the second digit; if the OSD is already showing it stays as is.
 
 ### Timeout for the second digit
 
-The swap input timeout is `input_timeout_ms` (default 3000 ms) and resets on each keypress: after the first digit the timer restarts, giving you a fresh 3 seconds to press the second.
+The swap input timeout is controlled by `input_timeout_ms` (default 3000 ms). Timing starts on entering swap mode; **pressing the first digit resets one full timeout**, giving the second digit a full window. It does not reset on every keypress: once in the second stage only a digit, `Enter`, or `o` continues, and any other key cancels; if either waiting window times out, the sequence cancels and the OSD closes. See "Timing parameters (advanced)" at the end for the effective range.
 
 ---
 
 ## Pattern 3: swap with the default display (`prefix+m N Enter`)
 
-Press `prefix+m`, wait 120 ms for the display-number OSD, press a single digit `N`, then press `Enter`. Display `N` is swapped with the **default display** — no second number to type.
+Press `prefix+m`, wait 120 ms for the display-number OSD, press a single digit `N` (0–9), then press `Enter`. Display `N` is swapped with the **default display** — no second number to type.
 
 ```
 press prefix
@@ -89,7 +102,7 @@ press Enter          ← swap display 1 with the default display
 
 ### Which display is the "default display"?
 
-Resolved from your display profiles: a profile that ticks "use the first display as default" (`first_as_default`) **and** exactly matches the currently connected displays nominates its first display. Otherwise the default is display 0.
+Resolved from the display configuration: in display-profile declaration order, find the first profile that has `first_as_default` in effect (a follower inherits the source's value) **and** **precisely matches** all currently connected displays (same display count, every profile display name maps to a physical display with matching EDID and orientation, and each physical display is matched only once; a subset match does not qualify). The first display in that profile's display list becomes the default display. The free tier only considers its effective single-display profile (the first single-display profile); if no profile qualifies, fall back to physical display 0.
 
 ### Bare Enter
 
@@ -97,51 +110,69 @@ Pressing `Enter` before any digit cancels swap mode (same as `Esc`); the key is 
 
 ### Rejection conditions
 
-Same as explicit swap, all logged with no extra toast: `N` out of range, `N` is already the default display (source == destination), no layout has been triggered, or orientation mismatch. Shares the same `input_timeout_ms` (default 3000 ms, resets on each keypress).
+Shares the same implementation as explicit swap: `N` out of range, `N` is already the default display (source == destination), no active layout in a configured layout, or orientation mismatch in a configured layout are all refused with only a log entry (no toast). Temporary and snapshot scenes are not subject to the active-layout/orientation checks (see below). Shares the same input timeout (reset once, when the first digit is pressed).
 
 ---
 
 ## Pattern 5: open app on a specific display (`prefix+m N o`)
 
-After pressing `prefix+m` and waiting for the OSD, press a single digit `N` then press `o`. The [app picker](open-window-en.md) opens on display `N` immediately. Once you confirm an app in the picker, the window is placed on display `N`.
+After pressing `prefix+m`, wait for the OSD (or type quickly), press a single digit `N` (0–9), then press `o`. The engine first sets display `N` as the target for `prefix+o` and immediately opens the [app picker](open-window-en.md) on display `N`; once you pick an app in the panel, the window is placed on display `N`.
 
-**Sticky override**: the engine remembers display `N` as the target for all subsequent `prefix+o` presses. Plain `prefix+o` then opens both the picker and the window on display `N` instead of using the neighbour rule. The override is cleared on restart, display hot-plug / re-enumeration, or the next `prefix+m+digit+o` sequence.
+**Sticky override**: from then on, both the picker and window for every `prefix+o` open on exactly that display instead of using the neighbour rule. The target is cleared or updated on process restart, display re-enumeration (hot-plug, work-area change, or manual "Re-detect"), or the next valid `prefix+m+digit+o` overwriting it with a new target. Plain `prefix+o`, config reload, and an out-of-range `mNo` do not clear an existing target.
 
-**Out-of-range digit**: if `N` exceeds the number of connected displays a "no such display" toast is shown and the sequence is cancelled with no side effects.
+**Out-of-range digit**: if `N` exceeds the connected display count, the OSD closes and a silent toast "No such display" (secondary "Press prefix+m to see display numbers") is shown; the sequence is cancelled without opening the picker, setting a new target, or clearing an existing sticky target.
 
 ---
 
 ## Pattern 4: cancel
 
-Ways to cancel after entering swap mode:
+Ways to cancel after entering swap mode, split by stage:
 
-- Press `Esc`: cancel; OSD closes.
-- Press any key that isn't a digit, m, or Esc: cancel; OSD closes; **the key is passed through to the focused window**.
-- No keypress for the input timeout (`input_timeout_ms`, default 3000 ms): timeout cancel.
-- Foreground window switch, display hot-plug, config reload: auto-cancel.
+- **`Esc`**: cancels in either stage and closes the OSD; the key is **never** passed through to the focused window (neither Windows nor macOS).
+- **First stage (before the first digit)**:
+  - `Enter`: cancels (bare Enter) and is **not** passed through.
+  - Any other key that isn't `m`, a digit, `Esc`, or `Enter` (including `o`, letters, Tab, Backspace, etc.): cancels and closes the OSD if shown. **Windows** passes that cancel key through to the focused window; **macOS** swallows it during capture and does not pass it through.
+- **Second stage (after the first digit)**:
+  - Only a digit, `Enter`, or `o` continues; pressing `m`, `Esc`, or any other key cancels and closes the OSD (here `m` does not trigger quick swap).
+  - **Windows** swallows only `Esc` and passes other cancel keys through to the focused window; **macOS** passes no keys through during capture.
+- **Timeout**: after `input_timeout_ms` (default 3000 ms) with no subsequent key since entering swap mode (or since the full reset after the first digit): cancels and closes the OSD.
+- **External cancel**: foreground window/app switch (Windows excludes gmux's own OSD window; macOS ignores gmux-induced activations), display hot-plug, work-area change, config reload, or recompile after a licensing-tier change: auto-cancels and closes the OSD.
+- **Modifiers/unmapped keys**: Windows modifier keys pass straight through; they neither cancel nor reset the timer. On macOS, unmapped keycodes are swallowed during capture but leave the current swap session active (not cancelled) until timeout or the next recognized key.
+- **Mouse click**: a click by itself does not cancel swap (only picker stages cancel on click); if the click switches the foreground, the external-cancel rule above still applies.
 
 ---
 
 ## Rejection conditions
 
-Even with correct syntax, the engine refuses to perform the swap in these cases; the OSD closes and the reason is logged:
+Even with correct syntax, the engine refuses to swap in these cases (explicit/default swap hides the OSD before checking):
 
 | Situation | Behavior |
 |---|---|
-| No layout has ever been triggered (current_layout is empty) | Refused |
-| A display number exceeds the connected display count (e.g. three displays only have 0/1/2 and you pressed 3) | Refused |
-| The two numbers are the same (e.g. `m 1 1`) | Refused |
-| **Orientation mismatch**: a region to be swapped uses a landscape category, but the target display is portrait (or vice versa) | Refused with a warning |
+| Swap display number out of range (`src`/`dst` beyond the connected display count, e.g. pressing 3 with only 0/1/2 connected; each digit supports only 0–9) | All swap entry points refuse; log only (`mNo` out of range is handled in Pattern 5 and shows a hint) |
+| Fewer than 2 connected displays during quick swap | 1 display: silent toast "Quick swap needs 2+ displays"; 0 displays: log only |
+| Same number twice (e.g. `m 1 1`) | Refused; log only (`quick_swap` config validation also requires two different names) |
+| No active layout in a configured layout (`current_layout` empty) | Explicit/default: log only; quick swap: silent toast "Quick swap needs an active layout" |
+| In a configured layout, quick swap cannot find a variant matching the current displays, or a `quick_swap` label cannot resolve to a physical display | Logs and shows a silent toast "No display profile matches current setup" or "Quick-swap label "…" not found" |
+| **Orientation mismatch**: after the configured-layout swap, a top-level region category's orientation is incompatible with its target display (`Any` categories are compatible) | Checked only for configured layouts, on top-level compiled regions; split children, temporary scenes, and snapshots are not checked. Explicit/default: log only; quick swap also shows silent toast "Swap blocked: orientation conflict" (with the reason) |
+| Temporary scene has no movable root region on either display; or snapshot has no windows belonging to those two displays | Log only; skips moving / skips re-submitting; no toast |
+| Temporary scene (macOS) cannot switch both displays back to the home desktop | Shows the home-desktop failure toast (missing Home shortcut or desktop unavailable); scene stays unchanged |
+| macOS tile job still in flight | `prefix+m` is skipped (does not enter swap mode); the `mm` entry also checks again and skips |
+| Configured-layout swap timed out waiting for the background placement job to stop, or current layout changed while waiting; temporary-scene swap timed out waiting to stop | Abandons the swap; log/debug log only |
+| Configured layout has no compiled result for the current binding | Silent skip |
 
-Orientation mismatch is the most common rejection. To work around it: write an additional variant for the binding suited to portrait on the Layouts page, or align the orientations of both displays in the Display Profiles page.
+Orientation mismatch is the most common rejection (configured layouts only). Workaround: add a portrait-suited variant for the binding on the Layouts page, or align the two displays' orientations on the Display Profiles page.
+
+**Silent hint toggle**: quick-swap precondition hints and the `mNo` out-of-range hint are controlled by Hotkeys → Silent action hint (`[hotkey].silent_op_toast`, on by default); when off they only log, and when on the same hint appears at most once every 3 seconds. The macOS temporary-scene home-desktop failure toast is shown directly and is not controlled by this toggle.
+
+After a successful swap, if re-applying windows fails, the changed current layout or snapshot is not rolled back; only an error log is written.
 
 ---
 
 ## Relationship to other actions
 
-- After a swap, the `prefix+f` cycle session is cleared (you need to re-select a region before continuing to cycle).
-- Swap does not affect the region selected via `prefix+q` (the binding-scoped memory is independent of display order).
-- Swap **only swaps the current layout**: other bindings still follow their own variants the next time they fire.
+- Successful swaps in configured layouts, temporary scenes, and snapshots all clear the `prefix+f` cycle session (select a region again before cycling); a snapshot swap that changes no windows and does not re-submit leaves it untouched.
+- Swap does not affect the region selected via `prefix+q` (remembered per binding, variant, and region, independent of display order).
+- Swap only changes the current scene: a configured-layout swap rewrites the current binding's in-memory compiled result and live layout (other bindings are unaffected and still follow their own variants next time; the change stays until config reload, re-detect, recompile, or the next swap); a temporary-scene swap changes only its live layout; a snapshot swap changes only that snapshot's window ownership.
 
 ---
 
@@ -149,5 +180,7 @@ Orientation mismatch is the most common rejection. To work around it: write an a
 
 | Parameter | Default | Settings location |
 |---|---|---|
-| Swap input timeout (resets on each keypress) | `3000 ms` | Hotkeys → Advanced → Post-command input timeout (`input_timeout_ms`) |
+| Swap input timeout (starts on entry; resets once after the first digit) | `3000 ms` | Hotkeys → Advanced → Post-command input timeout (`input_timeout_ms`) |
 | OSD delay | `120 ms` | Built-in constant; not adjustable |
+
+`input_timeout_ms` is clamped to at least 500 ms; macOS additionally caps it at 10000 ms, while Windows has no upper cap. OSD numbers are generated when the OSD is shown; the numbered OSD has no independent auto-hide timer and closes when the swap session ends.

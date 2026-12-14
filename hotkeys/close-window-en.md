@@ -8,9 +8,9 @@ title: prefix+x — Close region window
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+x` closes the one window currently in the selected region. It **doesn't restart the app**, it only closes that one window. If the temp layer still holds a window opened by `prefix+o`, it tries to close that window first instead of the selected region's window (see [prefix+o — Open window](open-window-en.md)).
+`prefix+x` closes the one window currently in the selected region. It **doesn't restart the app**, it only closes that one window. If the `prefix+o` temp-open layer is non-empty, it handles the top entry first: when the entry is still valid, it closes that window directly and does not touch the selected region (see [prefix+o — Open window](open-window-en.md)).
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. On a snapshot scene the region action has no effect, but a window opened by `prefix+o` can still be put away with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** a snapshot has no operable regions, so region actions have no effect. The temp-open layer is handled before the snapshot check, though, so a window opened by `prefix+o` can still be put away or closed with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). A temporary layout produced by `prefix+a` / `prefix+t` tiling is a real live layout, not a snapshot, so region actions work normally there. For a snapshot, switch first to a configured layout with `prefix+n/p/l` or `prefix+w`. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `x` · Config key: `close_window` · Change in Settings → Hotkeys → Region operations
 
@@ -22,42 +22,72 @@ title: prefix+x — Close region window
 
 ```
 1. (optional) press prefix+q N    select a region; if you skip, region 0 is the default
-2.            press prefix+x      that region's current window receives WM_CLOSE
+2.            press prefix+x      handle the temp-open top entry if any; otherwise close the region's current window
 ```
 
-> One-shot: `prefix+q` → `x` → `digit` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
+> One-shot: either `prefix+q` → `x` → `digit` or `prefix+q` → `digit` → `x` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
 
 ---
 
 ## Close semantics
 
-Sends a standard Win32 `WM_CLOSE` message:
+`prefix+x` handles the temp-open layer first; only when there is no entry does it close the selected region's current window.
 
-- **Asynchronous**: returns immediately after dispatch; the app decides when to actually close.
-- **The app may intercept**: document apps with unsaved changes (Office / VSCode / Notepad) may pop a "Save?" dialog; if the user clicks Cancel, the window doesn't close.
-- **The app may ignore it**: a few apps (some games / daemons) simply don't respond to `WM_CLOSE`, in which case `prefix+x` looks like nothing happened.
+**Temp-open layer first (LIFO)**
 
-> If you want to forcibly kill the app process (bypassing `WM_CLOSE`), use Task Manager / `Stop-Process`. gmux doesn't offer that destructive capability.
+- Whenever the temp-open layer is non-empty, `prefix+x` handles only the top entry and consumes the keypress; it never falls through to the region path.
+- The top window still exists, is not minimized, and its current frame is within 8 px of the recorded position on each axis: close it via the platform and pop the entry. No region is reclaimed, and layout slot or fullscreen state is not changed.
+- The top window is minimized, its frame cannot be read, or the frame differs from the record: show "Temporary window changed", and remove the entry from the temp layer.
+- The top window no longer exists: pop the entry silently, with no toast.
+- macOS Accessibility is unavailable or lost mid-handling: show "Accessibility permission was revoked" and keep the entry.
+- A stale or gone entry never falls back to closing the region's window. The temp-open layer runs before the snapshot check and the macOS tile-job check, so it is still handled on snapshot scenes or while a tile job is in flight.
+- Apart from `prefix+o` / `prefix+d` / `prefix+x`, any other shortcut or layout binding clears the whole temp-open layer; another `prefix+o` pushes onto it (see [prefix+o — Open window](open-window-en.md)).
+
+The selected region's window goes through the app's own close flow:
+
+- **Windows**: sends `WM_CLOSE` to the target window (`PostMessageW`), the same signal as the title-bar × button.
+- **macOS**: presses the window's standard close button (`AXCloseButton`) with `AXPress`, falling back to `AXCloseAction` when unavailable. Accessibility permission is required; if the window cannot be resolved, no close request is sent.
+- **Asynchronous and vetoable**: gmux does not wait for the app to actually close; document apps may show a "Save?" dialog and let the user cancel, and a few apps may ignore the close.
+- **The layout is reclaimed anyway**: whether the app ends up closing, hiding to the tray, vetoing, or ignoring the request, the engine immediately reclaims the target region's tile (see below).
 
 ---
 
 ## What happens after closing
 
-- The temporary fullscreen flag for that region is cleared.
-- The engine does **not** automatically place a new window into that region.
-- To "auto-promote the next Chrome window": use `prefix+f`.
-- To "re-place the entire layout": use `prefix+r`.
-- The region itself doesn't disappear (except when a region produced by split is cleaned up under certain paths).
+- The temporary fullscreen flag for the target region is cleared.
+- **The target tile is reclaimed immediately**, without waiting for the app to actually close; if the app vetoes or ignores the close, the tile is still not kept.
+- **How the layout tree changes**:
+  - If the target is a split child region: the child is removed, its sibling is promoted and expands into the parent region's position, and the surviving sibling window is moved to the new rectangle; affected old region ids become invalid.
+  - If the target is a top-level (unsplit) region: the node is not deleted; only its window is cleared while its id, position, display, and slot name are kept — the region stays, now as an empty slot.
+  - If one cleanup empties an entire split subtree, the root node collapses into an empty region; the top-level region always remains.
+- **Related state cleanup**: forget any selection pointing at a reclaimed/invalidated region, clear its fullscreen flag and slot memory across variants for that binding, clear the current scene's binding window assignments, and clear the cycle session.
+- The engine does **not** automatically place a new window into the vacated region.
+- To reuse the slot or recover the window:
+  - Re-triggering the same binding reuses the current live layout: a surviving top-level empty slot can be filled again by the binding's normal app discovery/launch and placement; a split child that was removed is not recreated by re-triggering the same binding.
+  - `prefix+r` resets the current live layout and re-applies the current binding (it is skipped in a temporary tiled scene); temporary split windows that are not part of the binding are not recreated by it.
+  - After selecting a region, `prefix+f` cycles other windows of that app; to restore the closed window itself, use the app's own "reopen closed" feature.
+
+**Periodic cleanup (not triggered by `prefix+x`)**: the engine also periodically checks leaf windows in the current layout (a timer on Windows, a background probe thread on macOS; interval set by `[hotkey].region_cleanup_interval_ms`, default 1000 ms). Each windowed leaf is classified:
+
+- **Dead**: always reclaimed.
+- **Minimized**: reclaimed only when its root subtree (the split tree sharing the same top-level region) still has a **Normal** leaf, so a normal window can absorb the space; when a whole root subtree is minimized (for example Win+D minimizing everything), it is left untouched.
+- **Normal / Hidden**: never reclaimed; Hidden (missing or stale macOS probe results count as Hidden) never absorbs space either.
+
+The probe is skipped on macOS when Accessibility is unavailable or lost during the scan, when the layout has changed, or when the layout worker is busy. A standalone top-level region has no same-root Normal leaf to absorb space, so minimizing it manually is not reclaimed by the periodic sweep; when a split child window is minimized manually while its sibling is still displayed normally, that child is also reclaimed and merged by the periodic sweep.
 
 ---
 
 ## Rejection conditions
 
+These all describe the region path when the temp-open layer is empty; when the temp-open layer is non-empty, only its top entry is handled as above and the region path is never reached.
+
 | Situation | Behavior |
 |---|---|
-| No layout currently available | Silent |
-| selected_region has no window in that slot | Silent; also clears the stale fullscreen flag for that region |
-| The window is already dead | Silent |
+| No layout currently available | Silent (log only) |
+| The current scene has no available variant | Silent; does not clear the fullscreen flag |
+| Current scene is a snapshot | Region action is not executed |
+| selected_region has no available region, no window in that slot, or its window no longer exists | Silent; also clears the stale fullscreen flag for that target region |
+| A macOS tile job is still in progress | Action skipped (log only) |
 
 ---
 

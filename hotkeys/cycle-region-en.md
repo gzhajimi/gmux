@@ -12,7 +12,7 @@ title: prefix+f — Cycle region windows
 
 > **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
 
-> Default chord: `f` · Config key: `cycle_region` · Change in Settings → Hotkeys → Region operations
+> Default chord: `f` · Config key: `cycle_region` · Change in Settings → Hotkey → Region operations
 
 ---
 
@@ -36,15 +36,21 @@ The layout puts Chrome in region 0, but you have 5 Chrome windows open. The firs
 
 ## How candidate windows are picked
 
-The engine, in order:
+The engine builds the candidate list in this order:
 
-1. Takes **all running windows** of the region's current app.
-2. Excludes any window already used by **another region** in the current layout (so you don't steal another region's window).
-3. Sorts the remainder by MRU (most recently used) into the cycle list.
-4. On the first `f` press, picks the most recent entry that **isn't the current one**.
-5. Subsequent `f` presses walk forward through the list, wrapping at the end.
+1. Locates the target region's app (the live layout's visible leaf first, falling back to the compiled region) and confirms the target display exists.
+2. On macOS, prepares the target display's workspace (brings it back to its home desktop); Windows has no such step.
+3. Collects the app's currently available windows:
+   - Windows: windows returned by `find_windows_for_app`.
+   - macOS: windows must also be claimable on displays that settled home this round; windows on other Spaces or in a native-fullscreen Space do not participate.
+4. Excludes windows occupied by other regions (windows assigned to other regions in the current binding; on macOS, live leaf windows of other regions are excluded as well).
+5. Merges with MRU order: known candidates come first in MRU order, unknown ones follow in discovery order, and duplicates are removed.
+6. A new session starts at the list head; if the list has more than 1 entry and the head is the current window, it skips the head and starts at entry 2.
+7. Later `f` presses walk forward through the list, wrapping at the end.
 
-> If there is only 1 candidate (including "the one already showing"), pressing `f` is **a silent no-op**.
+> How the current window is chosen: on Windows, slot memory is used (the remembered window if it is still in the list, otherwise the list head; this choice is written back into slot memory); on macOS, the window remembered by slot memory or the live leaf is preferred, falling back to the merged list head when it is not in the list.
+>
+> Candidate count: on Windows, fewer than 2 candidates is a silent no-op. The one macOS exception is a list of exactly 1 candidate, with a currently remembered window (from slot memory / the live leaf), and that candidate differs from it — it still moves that sole candidate into the region. Otherwise it is silent too.
 
 ---
 
@@ -52,31 +58,43 @@ The engine, in order:
 
 The interval between `f` presses is bounded by the **cycle timeout** (default `cycle_timeout_ms = 3000 ms`):
 
-- Within 3 seconds, repeated `f` presses are treated as the same cycle session and the cursor keeps advancing.
-- Press `f` more than 3 seconds later → start a fresh session, again from "not the current one".
+- Only an interval **strictly shorter than** the timeout (default 3 seconds) counts as the same cycle session; the cursor keeps advancing.
+- An interval at or above the timeout → start a fresh session and pick the first window by the new-session rules.
+- A session is tied to `(binding, region)` and only the most recent one is kept globally; pressing `f` in another binding or region, once it enters session evaluation, replaces the session if that press successfully starts/advances it, discards it even when candidates are insufficient and the press silently returns, and restores the previous session if placement fails. Once replaced or discarded, returning to the original binding does not resume the old cursor (a new session is decided on the spot).
 
-The session is also **forcibly cleared** by these events:
+Platform differences:
 
-- Switching layout (`prefix+<key>` / `prefix+n/p/l` / `prefix+w`).
-- A window in the candidate list being closed.
-- `prefix+r` (restore).
-- `prefix+m` swap completion.
-- Config reload.
+- **Windows**: within a session, the candidate list captured at session start is reused; only a dead window at the cursor clears the session and makes this press a no-op. Closing another candidate does not clear the session immediately; it stays until the cursor reaches a dead window (clearing the session and making that press a no-op) or the session expires and candidates are recomputed.
+- **macOS**: candidates are recomputed on every press, and every window in the session must still be in the current candidates; if all remain, the old list is still used and only the cursor advances (new candidates join only when a new session starts); if any old window disappears, the press is handled as a new session (using the latest candidates, and it may still switch to a new candidate on that press).
+
+Switching to another ordinary layout or binding does **not** proactively clear the session; however, if `f` was successfully pressed to advance a cycle in another binding or region while away, the session has been replaced and returning starts fresh (a silent attempt with too few candidates also discards the old session; a failed placement restores the previous session). Sessions are also cleared or invalidated by these events:
+
+- `prefix+r` (restore); in a temporary tile scene restore itself is skipped, but leaving a temporary scene also clears the session.
+- Display swap (`prefix+m` or a profile's `quick_swap`) completing.
+- Replacing a region's window (replace), or pruning/cleanup invalidating a region id.
+- Switching to/submitting a snapshot, snapshot delete, config reload, recompile triggered by a license tier change, and display topology re-detection.
+
+> When placement fails (for example, macOS topology changed, the candidate belongs to another region, or the layout write did not settle): the new slot is not committed and the cursor does not advance; any previous session is restored. Only a successful placement (including a Constrained result where the app enforced a size) updates the slot and advances the session.
 
 ---
 
 ## Fullscreen / native maximize handling
 
-- If the current region is in `prefix+z` temporary fullscreen: the next window cycled in is also placed at **fullscreen size** (preserving the visual fullscreen).
-- If the current layout marks the region with `is_native_maximize`: the cycled window goes through `maximize_native` instead of `move_window`, to avoid render artifacts in some apps (Office / browsers) at custom sizes.
+- If the current region has the `prefix+z` temporary-fullscreen flag (keyed by `(binding, variant, region)`): the flag is kept while cycling, and the new window is placed at whole-display work-area size:
+  - Windows: uses `restore_if_needed` + `move_window` to place it at `display.work_area` (a normal-state window filling the work area — it does **not** call `SW_MAXIMIZE`), then activates it.
+  - macOS: uses the fullscreen-override "restore then maximize" plan, ending in `place_maximized`, which moves the window to that display's visible work area without entering native fullscreen.
+- Without the temporary-fullscreen flag, native-maximize behavior differs by platform:
+  - Windows: if the target region's `is_native_maximize` is true, uses `place_maximized` (internally `maximize_native` / `SW_MAXIMIZE`; across displays it first moves the window to the target display's work area, then maximizes); otherwise an ordinary `move_window`.
+  - macOS: does not use the configured `is_native_maximize` directly; instead checks whether the live layout has exactly one visible leaf on the target display and its width and height both cover at least 95% of the work area. If so, it uses the maximize plan (`place_maximized`, moving to the visible work area); otherwise an ordinary move to the region rectangle. macOS cycling never routes through the system native-fullscreen chain.
+- Placement outcome: on Windows it returns Placed and activates either way; on macOS it first attempts a placement (a silent write for visible windows), activates and retries once if it returns NeedsActivation, and if activation is still needed it reports `Unreachable` and shows a region warning; restore failures show the corresponding region warning, and lost access shows an `ax_permission_lost` toast. A failed placement commits neither the slot nor the session.
 
 ---
 
 ## The selection sticks
 
-`prefix+f` uses selected_region as its target. Once you select region N via `prefix+q N`, subsequent `f / z / g / c / x` presses all act on region N — **you don't have to re-select each time**.
+`prefix+f` uses selected_region as its target region; without a selection, region 0 is the default. Once you select region N via `prefix+q N`, subsequent `f / z / g / c / x` presses all act on region N — **you don't have to re-select each time**.
 
-selected_region only changes when you switch to another binding and back (each binding remembers its own).
+Selection is remembered per binding (storing `(binding, variant, region_id)`): after switching to another binding, the original binding's selection is only hidden and can be restored when you switch back. Selection is not updated only by `q`: left-clicking a layout window silently selects its region (matching a visible leaf window; for the same window the lowest leaf id wins), split selects the child region holding the new window, and replace selects the replaced region. Submitting/switching to a snapshot does not erase the previous binding's selection memory (the snapshot scene simply cannot read it, and switching back restores it); deleting a snapshot clears the selection for that snapshot binding. Restore on an ordinary layout or snapshot clears the current scene's selection (restore is skipped in a temporary scene); config reload, tier recompile, and display topology re-detection clear all selections; dead-region cleanup clears the matching selection; discarding a temporary scene clears that temporary scene's own selection.
 
 ---
 
@@ -84,11 +102,18 @@ selected_region only changes when you switch to another binding and back (each b
 
 | Situation | Behavior |
 |---|---|
-| No layout currently available | Silent |
-| selected_region doesn't exist in the current layout | Silent |
-| The region's app is not registered in `[apps]` | Error (shouldn't happen in theory) |
-| Candidate list has fewer than 2 windows | Silent |
+| Current scene is a snapshot | Silent (snapshots have no editable regions) |
+| Current scene is a temporary tile scene (opened with `prefix+a` / `prefix+t`) | Silent skip; temporary scenes do not support `cycle_region` |
+| A macOS tile job is running | Silent skip (all region actions are gated) |
+| No layout currently available / current scene has no compiled binding | Silent |
+| Target region is found in neither the live layout nor the compiled regions | Silent |
+| Target display does not exist, or on macOS the layout does not match the current display topology | Silent |
+| On macOS the target display could not be brought back to its home desktop (blocked) | Shows a region warning OSD; does not cycle |
+| The region's app is not in `[apps]` | Returns an error; the caller only logs it and shows no UI message |
+| No claimable candidate windows | Silent |
+| Not enough candidates (Windows: <2; macOS: <2 and not the "sole candidate differs from the remembered window" case) | Silent |
 | The window the cursor points at is dead | Clear the session; this press is a no-op |
+| Placement fails (macOS topology change, candidate belongs to another region, restore/write failure) | No commit, no cursor advance; keeps the previous session; shows a region warning OSD when applicable |
 
 ---
 
@@ -96,4 +121,6 @@ selected_region only changes when you switch to another binding and back (each b
 
 | Parameter | Default | Settings location |
 |---|---|---|
-| Max interval within one session | `3000 ms` | Hotkeys → Advanced → Cycle timeout (`cycle_timeout_ms`) |
+| Max interval within one session | `3000 ms` | Hotkey → Advanced → Window cycle timeout (`cycle_timeout_ms`, minimum 500 ms in Settings) |
+
+The timeout comparison is strict: the interval between presses must be less than this value to stay in the same session; an interval equal to or greater than it starts a new session.

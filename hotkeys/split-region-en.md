@@ -8,11 +8,11 @@ title: prefix+c — Add an app to a region
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+c` **splits the selected region in two** so you can add an app next to the original. The original app keeps one half; the new app takes the other.
+`prefix+c` adds an app to the target region: by default it **splits the region in two** (split), keeping the original app in one half and placing the new app in the other; it can also switch to **in-place replace** (replace), swapping the region's current window for the new app without changing the region layout.
 
 > **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
 
-> Default chord: `c` · Config key: `split_region` · Change in Settings → Hotkeys → Region operations
+> Default chord: `c` · Config key: `split_region` · Default mode: `[hotkey].split_default_mode` (`split` / `replace`, default `split`; change in Settings → Hotkeys → Advanced → "App picker default mode") · Rebind in Settings → Hotkeys → Action chords → Region operations
 
 ---
 
@@ -20,12 +20,14 @@ title: prefix+c — Add an app to a region
 
 ```
 1. press prefix+q N      ← select region N (optional; see fallback below)
-2. press prefix+c        ← the app picker popover appears
-3. type an app keyword or pick a number
-4. press Enter / digit / Shift+digit / Esc
+2. press prefix+c        ← the app picker popover appears (loads a layout first if none is active)
+3. type a keyword / pick a leading [digit], press Tab to toggle split or replace if needed
+4. press Enter / digit / Shift+digit / Shift+Enter / Esc
 ```
 
 > One-shot: `prefix+q` → `c` → `digit` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
+
+**First press**: if there is no active layout, `prefix+c` does not open the picker; it loads the first currently available live layout and shows `split_bootstrap_press_again` ("Layout placed — press again to split"). Press `prefix+c` again once the layout exists to open the picker. If no live layout is available, it only shows `split_no_layout`.
 
 ---
 
@@ -33,8 +35,8 @@ title: prefix+c — Add an app to a region
 
 `prefix+c` does **not** fall back to region 0 when there is no selected_region; it uses the "default split target":
 
-- Pick the "best fit" leaf among all visible leaves of the current layout: prefer the largest leaf on the default display.
-- Default display = the first display in the profile when "Treat the first display as the default" is ticked; otherwise the OS primary display.
+- Among the current layout's visible leaves: prefer the largest leaf on the default display; on equal area, pick the larger region number; if the default display has no leaves, apply the same rule across all visible leaves.
+- Default display = the first display of the first profile in the display scene that has "Treat the first display as the default" ticked and exactly matches the current physical displays (on the Free tier, only the first single-display profile participates); if none matches, fall back to the OS primary display (`displays[0]`).
 
 So in single-display, single-app scenarios, just press `prefix+c` to add an app on top of the primary display's layout — no need to select a region first.
 
@@ -42,41 +44,61 @@ So in single-display, single-app scenarios, just press `prefix+c` to add an app 
 
 ## App picker popover
 
-After it appears, the popover anchors above the target region (if the region is too low, it flips to above). Each row shows the app icon + name + the number of windows currently open.
+The picker is part of the full-screen OSD overlay on the target display (click-through on Windows). The panel does **not** anchor above the region or flip up/down; it is centered on the target region: on Windows, when the region is at least `400 × DPI scale` in both width and height it is centered on the region, otherwise on the display's work area, and it is always clamped inside the work area; on macOS it is centered directly on the region rectangle.
+
+Each row shows the app icon + name; apps with open windows show a window-count badge (`N win`) on the right, and rows with zero windows are greyed out. The panel shows at most the first 10 rows and displays a remaining-count hint (`… N more — type to narrow`) when there are more; when nothing matches it shows "No match — Esc to cancel". The title row shows the total app count, switching to `› query_   hits/total` once you type a query. The split picker shows the current mode in the top-right corner (`Split` / `Replace`, with `· Locked` when locked); the bottom hint shows the Tab hint when Tab toggling is available.
+
+**Split and replace modes**:
+
+- The default mode comes from `[hotkey].split_default_mode`: `split` (default) or `replace`; the Settings → "App picker default mode" control also switches it.
+- When the target leaf is splittable and the mode is not locked, `Tab` temporarily toggles between split and replace for this picker session only.
+- If the target leaf cannot meet the minimum split size (when width ≥ height, require `width / 2 ≥ 100` and `height ≥ 100`; when height > width, require `width ≥ 100` and `height / 2 ≥ 100`, in pixels), the action is not rejected: the picker opens as usual, but the mode is forced to replace and locked, and `Tab` does nothing.
 
 ### Selection methods
 
 | Input | Action |
 |---|---|
-| Letters `a`–`z` | Append to the search box (live filter) |
-| `Backspace` | Delete the last character in the search box |
-| Digits `0`–`9` | Pick item 0 / 1 / … / 9 in the visible list |
-| `Shift + digit` | Pick item N, **force-launch a new window** (even if the app is already running) |
-| `Enter` | Pick the **first item** in the visible list |
-| `Shift + Enter` | Pick the first item, **force-launch a new window** |
-| `Esc` | Cancel; close the popover |
-| Other keys | Silently absorbed (no cancel) |
+| Letters `a`–`z` | Append to the search query (live filter; case-insensitive contiguous substring match on the app key or display name; names containing Chinese also match contiguous full-pinyin and pinyin-initial substrings) |
+| Space / US punctuation | Windows only: appends the character to the query (Shift yields the shifted symbol; `/` excluded); on macOS cancels the picker |
+| `Backspace` | Delete the last character of the query |
+| Digits `0`–`9` | Pick via the dynamically assigned leading `[d]`; if a digit maps to multiple apps, append it to the query to keep filtering; invalid digits are ignored |
+| `Shift + digit` | For an item directly selected by a leading `[d]`, **force-launch a new window**; when the digit extends the filter or is invalid, behaves like the unshifted digit |
+| `Enter` | Pick the **first item in the visible list**; with no matches, close the picker and show a toast |
+| `Shift + Enter` | Windows: pick the first item and **force-launch a new window**; macOS: same as `Enter` (no forced launch) |
+| `Tab` | Split picker: toggle split ↔ replace when splittable and unlocked; ignored when replace is locked or in the open picker |
+| `Esc` | Cancel; close the popover without changes |
+| Other keys | Windows: silently swallowed (no cancel, no timeout reset); macOS: cancels the picker |
+| Mouse click | Never selects a row: on Windows the overlay is click-through to the window below; on macOS a click cancels the picker |
 
-> Digits go up to `9`, so only the first 10 visible items can be picked by digit. From the 11th onward you need to keep typing letters to filter, then use 0–9.
+> Digits are **not fixed to list positions 0 / 1 / …**; the engine assigns them dynamically for the current query, and only items showing a leading `[d]` can be picked directly by digit:
+>
+> - If the app's key or display name has digit `d` immediately after the current query (or as its first character when the query is empty), the app belongs to digit group `d`. Group of 1 app → pressing `d` picks it directly; group of multiple apps → pressing `d` appends the digit to the query to keep filtering (for example under `vs`, `vs2019` and `vs2022` share digit `2`, so pressing `2` makes the query `vs2`); empty group → the digit is invalid.
+> - Apps not in any digit group take the remaining free digits in list order; once all 10 digits are used, the remaining items have no digit prefix.
+> - The panel draws at most the first 10 rows and shows a remaining-count hint when there are more; items without a digit prefix can still be filtered by typing or picked with Enter.
 
 ### Default behavior: reuse vs. launch new
 
-- Digit / Enter (without Shift): **prefer reusing** an already-running window (pick the most recent by MRU); only launch if the app isn't running.
-- Shift + digit / Shift + Enter: **force-launch a new window**. Good for Chrome / terminals where "I just want a new one" is the intent.
+- Unshifted selections: prefer reusing a window of the app that is **not currently in the layout** (excluding windows occupied by any visible leaf of the current layout), choosing the most recently used free window by MRU; if no free window exists — even if the app is running but all its windows are in the layout — launch a new instance.
+- `Shift + digit` (for a directly selected leading digit) or Windows `Shift + Enter`: skip reuse and **force-launch a new window**.
+- If launching fails, times out, or is blocked by the system (no new window found), the commit is silently abandoned (logged only), with no layout change and no toast.
+- The engine **never closes** existing windows; reuse only picks windows not occupied by the layout, and falls back to launching instead of pulling windows from other regions or using occupied windows.
 
 ---
 
 ## Rejection conditions
 
-Under any of the following, `prefix+c` does not show the popover and is silently refused (with a silent toast if appropriate):
+Under the following, `prefix+c` does not execute or does not open the picker (silent toast text is shown when `silent_op_toast` is enabled):
 
-| Situation | Toast text (when silent toast is enabled) |
+| Situation | Toast / behavior |
 |---|---|
-| No layout currently available | `split_no_layout` |
-| Selected region is not a leaf (it has already been split into an internal node) | `split_not_leaf` |
-| Region is too small (after split, neither side could fit the minimum window size) | `split_too_small` |
+| Current scene is a snapshot | Silently does nothing |
+| No current layout and no available live layout | `split_no_layout` |
+| No current layout, but an available layout exists | Picker does not open; loads the first available layout and shows `split_bootstrap_press_again`; press again to split |
+| Selected region is not a leaf (already split into an internal node or missing) | `split_not_leaf` |
+| Target region is too small to split | Not rejected: picker opens as usual, mode forced to replace with `Tab` locked |
 | No registered apps in the config | `split_no_apps` |
-| Pressed Enter when the search filter has no matches | `split_no_match` |
+| Pressed Enter when the search filter has no matches | Closes the picker, shows `split_no_match` (with the query), clears the query |
+| Race with a layout switch at commit, no window acquired / launch failed, layout write-back failed | Silently abandoned (logged only); layout unchanged |
 
 ---
 
@@ -84,25 +106,27 @@ Under any of the following, `prefix+c` does not show the popover and is silently
 
 | Parameter | Default | Settings location |
 |---|---|---|
-| Popover timeout | `10000 ms` | Built-in `picker_timeout_ms`, reset on every key press |
+| Popover timeout | `10000 ms` | `[hotkey].picker_timeout_ms` (config file only; minimum 500 ms, macOS maximum 10000 ms) |
 
-> Every key press (digit, letter, Backspace, Space) **resets the 10-second timeout**. 10 seconds idle without any key press → auto-close.
+> Timing starts when the picker opens. Characters that can be entered into the search box, `Backspace`, `Tab`, and digits that append to the filter or are invalid each **reset the timer**. A direct digit pick, `Enter`, or `Esc` ends the session; an idle timeout closes it automatically (equivalent to cancel, no layout change). On Windows, unrecognized keys are swallowed without resetting the timer; on macOS, unlisted keys cancel the picker.
 
 ---
 
 ## After the popover closes
 
-- Picked a digit / pressed Enter → split executes immediately: the original region is split in half along its longer dimension (a wide region splits into left + right halves; a tall region splits into top + bottom halves); the original app stays, the new app moves into the new half.
-- Cancel / timeout → no region is modified.
-- After a successful split, selected_region is unchanged (still points at the original region's number). The new region's number is allocated by the engine and shows up in the next `prefix+q` OSD.
+- App picked (digit / Enter) → executes immediately in the current mode:
+  - **Split**: cuts the original region into two halves along its longer dimension (left/right when width ≥ height, otherwise top/bottom). The original region becomes an internal node; the left/top child inherits the original window, app, and args, and the right/bottom child receives the new app's window. The parent's old slot record is cleared, and the two new regions use the two smallest unused ids (which may reuse released ids); each window moves to its region, selection moves to the right/bottom child (the side holding the new app), and OS foreground focus stays on the original window (last activated). Acquiring the new window follows the reuse / launch rules above.
+  - **Replace**: replaces the target region's window in place. The region id, rectangle, display, and layout tree stay unchanged; the region's old args and native-fullscreen flag are cleared; the **old window is not closed or moved**, keeping its geometry. The new window is placed into the original region rectangle and activated; if the region was in a fullscreen state, the new window is placed fullscreen via maximize + layer. Selection stays on the same region, slot memory drops the old record and records the new window, and that binding's cycle session is cleared.
+- Cancel / timeout → no region or window is modified.
+- Scene changed before commit, no window acquired or launch failed, layout write-back failed → silently abandoned; layout unchanged.
 
 ---
 
 ## Undoing a split
 
-Split is a real layout change (live state) and **does not write back to TOML**. To undo:
+Both split and replace are real layout changes (live state) and **do not write back to TOML**. To undo:
 
-- `prefix+r` (restore): re-applies the current layout per TOML; every split is discarded.
-- Switching to another binding and back: the live state is reset by the binding's variant (splits go too).
+- `prefix+r` (restore): re-applies the current layout per TOML; all split and replace changes are discarded.
+- Switching to another binding and back: the live state is reset by the binding's variant (split and replace changes are lost too).
 
 If you want the post-split shape to be a permanent layout, edit that binding's variant on the Layouts page and add the new app as a new region.

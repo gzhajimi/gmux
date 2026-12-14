@@ -208,7 +208,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 
 Page section: "Hotkeys → Action chords → Region operations".
 
-A "region" = one slot of one display in the current variant. For example, the top-left of a four-quadrant layout, or the left half of a left/right split. These actions all need a region selected first, or the action specifies a region.
+A "region" = one slot of one display in the current variant. For example, the top-left of a four-quadrant layout, or the left half of a left/right split. These actions all need a region selected first, or the action specifies a region. Besides entering a number with `prefix+q`, you can also left-click a window in the current layout to select its region (no OSD).
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|

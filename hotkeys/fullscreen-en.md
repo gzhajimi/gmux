@@ -8,11 +8,11 @@ title: prefix+z — Region temporary fullscreen
 
 [← Back to Settings Help](../settings-help-en.md)
 
-`prefix+z` enlarges the selected region's window to fill the **entire display's work area** (avoiding the taskbar). Press it again to restore.
+`prefix+z` enlarges the selected region's current window to fill the **entire display's work area** (avoiding the taskbar / Dock); press it again to leave temporary fullscreen. Ordinary regions return to their original rectangle; regions marked `is_native_maximize` return to the maximized state.
 
 > **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
 
-> Default chord: `z` · Config key: `fullscreen` · Change in Settings → Hotkeys → Region operations
+> Default chord: `z` · Config key: `fullscreen` · Change in Settings → Hotkey → Region operations
 
 ---
 
@@ -20,11 +20,13 @@ title: prefix+z — Region temporary fullscreen
 
 ```
 1. (optional) press prefix+q N    select a region; if you skip, region 0 is the default
-2.            press prefix+z      the region's current window enlarges to fullscreen
-3.        press prefix+z again    restore to the original region rectangle
+2.            press prefix+z      the target window enlarges to fill the display work area
+3.        press prefix+z again    leave temporary fullscreen and restore placement
 ```
 
 > One-shot: `prefix+q` → `z` → `digit` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
+>
+> This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`); when leaving the temporary scene, windows marked fullscreen there are restored to their original leaf rectangles.
 
 ---
 
@@ -32,37 +34,43 @@ title: prefix+z — Region temporary fullscreen
 
 It **does not modify the variant**:
 
-- The state lives only inside the current live layout.
-- Switching to another binding and back → the fullscreen flag may persist (binding-scoped) or may become invalid because the regions changed.
-- `prefix+r` (restore) clears every temporary fullscreen, returning the layout to the state described by TOML.
-- Closing the region's current window or reloading the config also clears the matching fullscreen flag.
+- The state exists only as runtime fullscreen flags in the engine, keyed by `(binding, variant, region)`; it is not written to TOML and does not modify variant definitions.
+- Switching to another binding and back: as long as you return to the same `(binding, variant, region)`, the flag persists and later placements keep treating it as whole-work-area fullscreen; if the variant or region changes, the old flag no longer matches the current scene and has no effect; dead-region cleanup removes the matching flag for a removed region under the current variant.
+- `prefix+r` (restore) on an ordinary layout clears only the **current binding's** region fullscreen flags, then re-applies the current layout from TOML; other bindings' flags stay untouched. Restore on a snapshot does not clear fullscreen flags; restore in a temporary scene is skipped.
+- Closing the region's current window (`prefix+x`), collapsing the region (`prefix+d`), dead-region cleanup, deleting a snapshot, config reload, recompile triggered by a license tier change, and display topology re-detection clear the matching or all fullscreen flags; replacing a region's window (replace) preserves that region's fullscreen flag; submitting/switching a snapshot does not clear existing flags.
+- In a temporary tile scene, `prefix+z` uses the temporary scene's own `(binding, "temp", region)` flag; leaving the temporary scene first records the flagged windows and their original leaf rectangles and destroys the temporary scene (clearing its flags, selection, and slots), then restores the windows to their original leaf rectangles (600 ms verification; failure is only logged).
 
 ---
 
 ## Same-display single-fullscreen rule
 
-To avoid the "two regions both fullscreened" visual conflict, the engine enforces **one fullscreen per display**:
+Within the same binding and variant, when `prefix+z` promotes a new fullscreen region, the engine first demotes other fullscreen regions on the same display:
 
 > If region 1 on display A is already fullscreen and you fullscreen region 2 on display A in one chord — `prefix+q` → `2` → `z`:
-> - The engine first **demotes region 1** back to its original rectangle.
-> - Then promotes region 2 to fullscreen.
+> - The engine first clears region 1's fullscreen flag and restores it to its region rectangle (`is_native_maximize` regions use `place_maximized`; others use `place_window_verified` with a 600 ms verification budget to return to the original rectangle).
+> - Then promotes region 2 to fullscreen with `place_maximized`.
 
-Cross-display they don't interfere with each other. Region 1 on display A fullscreen + region 3 on display B fullscreen can coexist.
+Demotion only applies to other regions in the current live layout that are still visible, on the same display, in the same binding and variant, and marked fullscreen. If the target region is not among visible leaves (for example, resolution fell back to the compiled region), demotion is skipped, but the target is still marked fullscreen and maximized. If another region's window is missing or dead, only its flag is cleared and no geometry restore is attempted; if a demote or restore placement does not settle, only a warning is logged and no prompt is shown.
+
+Cross-display regions do not interfere with each other: region 1 fullscreen on display A and region 3 fullscreen on display B can coexist. Flags of other bindings or other variants are also unaffected.
 
 ---
 
 ## Interaction with cycle_region (`prefix+f`)
 
-If the selected region is currently fullscreen:
+If the selected region is currently fullscreen (the `(binding, variant, region)` flag is set):
 
-- The next window cycled in by `prefix+f` **inherits the fullscreen state** and is placed at fullscreen size.
+- The next window cycled in by `prefix+f` **inherits the fullscreen flag** and is placed at whole-display work-area size; after a successful placement it is written into the region's slot and the flag remains:
+  - Windows: uses `restore_if_needed` + `move_window` to place it at `display.work_area` (a normal-state window filling the work area; it does not call `SW_MAXIMIZE`).
+  - macOS: uses the maximize plan, ending in `place_maximized` to move it to the display's visible work area without entering native fullscreen.
 - This lets you "fullscreen-rotate" through multiple windows of the same app.
+- If the region has no fullscreen flag, the native-maximize rules for cycling are as described on the [cycle_region](cycle-region-en.md) page.
 
 ---
 
 ## Interaction with close_window (`prefix+x`)
 
-After `prefix+x` closes the region's window, the region's fullscreen flag is also cleared. The next window placed there won't be affected by the stale flag.
+After `prefix+x` closes the region's current window, or `prefix+d` collapses that region, the region's fullscreen flag is also cleared. The next window placed there won't be affected by the stale flag.
 
 ---
 
@@ -70,12 +78,19 @@ After `prefix+x` closes the region's window, the region's fullscreen flag is als
 
 | Situation | Behavior |
 |---|---|
-| No layout currently available | Silent |
-| selected_region doesn't exist or has no window in that slot | Silent; also clears the stale fullscreen flag for that region |
-| The target window is dead | Silent |
+| Current scene is a snapshot | Silent (snapshots have no editable regions) |
+| A macOS tile job is running | Silent skip (all region actions are gated) |
+| No layout currently available / cannot determine the current scene's variant | Silent |
+| Target region (the selected region, otherwise region 0) has no matching region in the current scene | Silent; also clears the stale fullscreen flag for that `(binding, variant, target)` |
+| The target region's slot has no window | Silent; also clears that stale fullscreen flag |
+| The target window is dead | Silent; also clears that stale fullscreen flag |
 
 ---
 
 ## Not a real fullscreen API
 
-"Fullscreen" here means "fill the work area" (avoiding the taskbar) via `maximize_native` (Win32 SW_MAXIMIZE). It is **not** the exclusive fullscreen of Win+Shift+Enter — it does not trigger a display-mode switch and it does not push games into the fullscreen rendering path.
+"Fullscreen" here means filling the display's visible work area (avoiding the taskbar / Dock) on both platforms — it is **not** the operating system's exclusive fullscreen or native fullscreen:
+
+- Windows: entering uses `place_maximized` (if the window is on another display, it is first restored and moved to the target display's work area with `SetWindowPos`, then activated and `maximize_native` → `ShowWindow(SW_MAXIMIZE)`). This is ordinary maximized-window state, not the exclusive fullscreen of Win+Shift+Enter; it does not trigger a display-mode switch and does not push games into the fullscreen rendering path.
+- macOS: entering uses `place_maximized`, which uses AX to set the window geometry to the target display's visible work area (`visibleFrame`); it does not toggle AppKit native fullscreen or switch Spaces.
+- Exiting: an ordinary region is returned to its original region rectangle with `place_window_verified` (600 ms verification budget; on macOS a verification failure is only logged); an `is_native_maximize` region uses `place_maximized` (still `SW_MAXIMIZE` on Windows and the visible work area on macOS).

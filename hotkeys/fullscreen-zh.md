@@ -8,7 +8,7 @@ title: prefix+z — 区域临时全屏
 
 [← 返回设置页帮助](../settings-help-zh.md)
 
-`prefix+z` 把选中 region 的窗口放大到**整块屏的工作区**（避开任务栏），再按一次还原。
+`prefix+z` 把选中 region 的当前窗口放大到**整块显示器的工作区**（避开任务栏 / Dock），再按一次退出临时全屏。普通 region 会回到原矩形；标记为 `is_native_maximize` 的 region 会回到最大化状态。
 
 > **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
 
@@ -20,11 +20,13 @@ title: prefix+z — 区域临时全屏
 
 ```
 1. （可选）按  prefix+q N    选中 region；不选默认 region 0
-2.        按  prefix+z       region 当前窗口放大到全屏
-3.        再按  prefix+z      还原到原 region 矩形
+2.        按  prefix+z       目标窗口放大到整屏工作区
+3.        再按  prefix+z      退出临时全屏并恢复摆放
 ```
 
 > 一步到位：`prefix+q` → `z` → `数字`，选中该区并立即执行本操作（详见 [prefix+q](show-regions-zh.md)）。
+>
+> 临时平铺场景（`prefix+a` / `prefix+t` 打开）里同样生效；离开临时场景时，临时场景里带全屏标记的窗口会恢复到原 leaf 矩形。
 
 ---
 
@@ -32,37 +34,43 @@ title: prefix+z — 区域临时全屏
 
 它**不修改预案**：
 
-- 状态只活在当前 live 布局里。
-- 切到别的绑定再切回 → 全屏标记可能保留（绑定级），也可能因 region 变化失效。
-- `prefix+r`（restore）会清掉所有临时全屏，让布局回到 TOML 描述的状态。
-- 关闭 region 当前窗口、配置重载等也会清掉对应的全屏标记。
+- 状态只存在引擎运行时的全屏标记里，键为 `(binding, variant, region)`；不写 TOML，也不修改 variant 定义。
+- 切到别的绑定再切回：只要回到同一个 `(binding, variant, region)`，标记保留，重新摆放时仍按整屏工作区处理；variant 或 region 变化后，旧标记不再匹配当前场景、不会生效；失效 region 清理会删掉当前 variant 下被移除 region 的对应标记。
+- `prefix+r`（restore）在普通布局下只清掉**当前绑定**的所有 region 全屏标记，再按 TOML 重摆当前布局；其它绑定的标记不动。快照场景的 restore 不清全屏标记；临时场景的 restore 本身被跳过。
+- 关闭 region 当前窗口（`prefix+x`）、回收 region（`prefix+d`）、失效 region 清理、删除快照、配置重载、许可证 tier 变化触发的重编译、显示器拓扑重新检测，会清掉对应或全部全屏标记；替换 region 窗口（replace）会保留该 region 的全屏标记；提交/切换快照不会清掉已有标记。
+- 在临时平铺场景中按 `prefix+z` 使用临时场景自己的 `(binding, "temp", region)` 标记；离开临时场景时，先记录带标记窗口及其原 leaf 矩形并销毁临时场景（清掉它的标记、选区和槽位），再把窗口放回原 leaf 矩形（600 ms 校验，未落定只记日志）。
 
 ---
 
 ## 同屏单全屏规则
 
-为了避免「两个 region 一起全屏」的视觉冲突，引擎对**同一块屏**强制单全屏：
+在同一绑定、同一 variant 下，引擎通过 `prefix+z` 提升一个新的全屏 region 时，会先降级同一块屏上其它已全屏的 region：
 
 > 如果你在屏 A 的 region 1 已经全屏，用一步到位 `prefix+q` → `2` → `z` 把屏 A 的 region 2 升为全屏：
-> - 引擎先把 region 1 **降回原矩形**。
-> - 然后把 region 2 升为全屏。
+> - 引擎先清掉 region 1 的全屏标记，并把它恢复到 region 矩形（`is_native_maximize` 的 region 走 `place_maximized`，否则用 600 ms 校验的 `place_window_verified` 放回原矩形）。
+> - 然后把 region 2 设为全屏并 `place_maximized`。
 
-跨屏不互相影响。屏 A 的 region 1 全屏 + 屏 B 的 region 3 全屏可以同时存在。
+降级只针对当前 live 布局里仍可见、同屏、同绑定同 variant 且带全屏标记的其它 region。若目标 region 不在可见 leaf 中（例如解析回退到编译 region），降级会跳过，但目标仍会被标记为全屏并最大化。其它 region 的窗口缺失或已死时只清标记、不做几何恢复；降级或还原的几何写入未落定时只记录警告日志，不弹提示。
+
+跨屏不互相影响：屏 A 的 region 1 全屏 + 屏 B 的 region 3 全屏可以同时存在。其它绑定或其它 variant 的标记也不受影响。
 
 ---
 
 ## 与 cycle_region (`prefix+f`) 的配合
 
-如果选中 region 当前处于全屏：
+如果选中 region 当前处于全屏（该 `(binding, variant, region)` 有全屏标记）：
 
-- `prefix+f` 轮换出来的下一个窗口**继承全屏状态**，按全屏尺寸摆放。
+- `prefix+f` 轮换出来的下一个窗口**继承全屏标记**，按整屏工作区摆放，摆放成功后写入该 region 的 slot，标记保持：
+  - Windows：用 `restore_if_needed` + `move_window` 摆到 `display.work_area`（普通窗口状态填满工作区，不调用 `SW_MAXIMIZE`）。
+  - macOS：走最大化计划，最终 `place_maximized` 移到该显示器可见工作区，不进入系统原生全屏。
 - 这样可以「全屏轮播」同 app 的多窗口。
+- 如果该 region 没有全屏标记，循环摆放的原生最大化规则按 [cycle_region](cycle-region-zh.md) 页所述处理。
 
 ---
 
 ## 与 close_window (`prefix+x`) 的配合
 
-`prefix+x` 关掉 region 的窗口后，会同时清掉该 region 的全屏标记。下次给该 region 摆新窗口时不会被旧标记影响。
+`prefix+x` 关掉 region 的当前窗口，或 `prefix+d` 回收该 region 时，都会同时清掉该 region 的全屏标记。下次给该 region 摆新窗口时不会被旧标记影响。
 
 ---
 
@@ -70,12 +78,19 @@ title: prefix+z — 区域临时全屏
 
 | 情况 | 行为 |
 |---|---|
-| 当前没有可用布局 | 静默 |
-| selected_region 不存在或对应位置没有窗口 | 静默；同时清掉该 region 的 stale 全屏标记 |
-| 目标窗口已死 | 静默 |
+| 当前是快照场景 | 静默（快照没有可操作 region） |
+| macOS 有 tile 任务在运行 | 静默跳过（所有区域操作都被门控） |
+| 当前没有可用布局 / 无法确定当前场景的 variant | 静默 |
+| 目标 region（有选区时为选区，否则为 region 0）在当前场景找不到对应 region | 静默；同时清掉该 `(binding, variant, target)` 的过期全屏标记 |
+| 目标 region 的槽位没有窗口 | 静默；同时清掉该过期全屏标记 |
+| 目标窗口已死 | 静默；同时清掉该过期全屏标记 |
 
 ---
 
 ## 不是真正的全屏 API
 
-这里的「全屏」是「占满工作区」（避让任务栏），走 `maximize_native`（Win32 SW_MAXIMIZE）。**不是** Win+Shift+Enter 那种独占全屏（exclusive fullscreen），不会触发显示器模式切换、不会让游戏走全屏渲染路径。
+这里的「全屏」在两端都是把窗口占满显示器的可见工作区（避开任务栏 / Dock），**不是**系统独占全屏或原生全屏：
+
+- Windows：进入走 `place_maximized`（窗口在别的显示器时先还原并用 `SetWindowPos` 搬到目标屏工作区，然后激活并 `maximize_native` → `ShowWindow(SW_MAXIMIZE)`）。这是普通的最大化窗口状态，不是 Win+Shift+Enter 那种独占全屏，不会触发显示器模式切换，也不会让游戏走全屏渲染路径。
+- macOS：进入走 `place_maximized`，用 AX 把窗口几何改为目标显示器的可见工作区（`visibleFrame`），不会调用 AppKit 原生全屏切换，也不切换 Space。
+- 退出时：普通 region 用 `place_window_verified` 放回原 region 矩形（600 ms 校验预算；macOS 校验未落定只记录警告日志）；`is_native_maximize` 的 region 走 `place_maximized`（Windows 仍是 `SW_MAXIMIZE`，macOS 仍是可见工作区）。
