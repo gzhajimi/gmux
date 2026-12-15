@@ -19,3 +19,5 @@ Empty regions participate. Even if both have no window, their app associations a
 If a region has temporary `prefix+z` fullscreen, the incoming window inherits it; a window moving to a normal region returns to normal. An empty region keeps its fullscreen state for a later occupant.
 
 Temporary layouts created by `prefix+a` and `prefix+t` also support the action. They are discarded as usual when you leave them. Snapshots saved with `prefix+s` are not supported yet.
+
+**macOS home desktop**: before an actual swap, gmux first settles every display back to its own home desktop (already-home displays are skipped; in shared-Spaces mode the whole group switches once). If settling fails (missing or disabled “Switch to Desktop N” shortcut, unavailable desktop, or topology mismatch), it shows the home-desktop failure toast and aborts without swapping. No-op paths (without two valid selections, `q:e:N` where N is already selected, or an invalid N) do not switch desktops.

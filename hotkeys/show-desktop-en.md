@@ -17,7 +17,7 @@ title: prefix+space — Show desktop
 ## Behavior
 
 - **Windows**: Toggles the desktop through Shell COM `IShellDispatch4::ToggleDesktop` (equivalent to `Win+D`): the first press minimizes all windows to expose the desktop; press again to restore them.
-- **macOS**: Posts a synthesized F11 key press (key code 103, the macOS default Show Desktop function key) to toggle the system desktop; requires the Accessibility permission. If you changed the Show Desktop shortcut in System Settings, the effect follows whatever F11 is bound to there.
+- **macOS**: First settles all displays back to their home desktops (displays already home are skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without sending F11. On success (whether or not a switch actually occurred), it then posts a synthesized F11 key press (key code 103, the macOS default Show Desktop function key) to toggle the system desktop; requires the Accessibility permission. If you changed the Show Desktop shortcut in System Settings, the effect follows whatever F11 is bound to there.
 
 Equivalent to the system's Show Desktop, just routed through prefix — handy if you don't want to dedicate a separate system shortcut.
 
@@ -25,7 +25,7 @@ Equivalent to the system's Show Desktop, just routed through prefix — handy if
 
 ## Trigger flow
 
-Press `prefix+space` directly; no second key required. Firing clears the temporary open stack built by `prefix+o` (subsequent `prefix+d` / `prefix+x` no longer target that temporary window).
+Press `prefix+space` directly; no second key required. Firing clears the temporary open stack built by `prefix+o` (subsequent `prefix+d` / `prefix+x` no longer target that temporary window). On macOS it then first settles all displays to their home desktops (on failure it aborts without sending F11) and, on success, sends F11.
 
 ---
 
@@ -44,5 +44,6 @@ Press `prefix+space` directly; no second key required. Firing clears the tempora
 |---|---|
 | Platform | Attempted on both Windows and macOS; does not depend on gmux state such as layout / selected_region (not blocked in a snapshot scene or while tiling is in flight) |
 | Windows COM call fails | The action returns Err; logged only, no toast / OSD feedback |
+| On macOS, not every display can be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts without sending F11 |
 | macOS lacks Accessibility permission, or F11 event creation/posting fails | The action returns Err and logs; also shows a toast: "Could not toggle Show Desktop" / "Requires Accessibility permission, or the synthesized F11 was not handled" |
 | Chord cleared or rebound | `prefix+space` no longer fires `show_desktop`; edit it in Settings → Hotkeys → Other or `[actions] show_desktop` |

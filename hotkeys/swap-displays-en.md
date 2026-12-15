@@ -11,9 +11,9 @@ title: prefix+m — Swap displays
 `prefix+m` swaps what is on two displays: in a configured layout it swaps the two displays' regions (windows, categories, and apps included), in a temporary scene it swaps the two displays' root-region groups and windows, and in a snapshot scene it swaps which of those two displays the saved windows belong to.
 
 > **How it behaves depends on the scene type:** all three scene types support swapping, but the behavior differs:
-> - **Configured layout**: swaps the current binding's regions on the two displays, recomputes slot geometry for the new displays, and re-applies. Split children are translated by the difference in the two displays' work-area origins (only approximate when the displays differ in size).
-> - **Temporary scene**: moves the root regions (with their whole subtrees) on the two displays to the opposite display as a group and regrids them in the target display's work area; `mm` always swaps displays 0 and 1 and does not use `quick_swap`. On macOS both displays are first returned to the home desktop (on failure a hint is shown and the scene stays unchanged); Windows moves the windows directly.
-> - **Snapshot scene**: rewrites the ownership of windows belonging to the two displays in the current snapshot, then re-applies through the normal snapshot restore path; if there is nothing to swap it only logs and does not re-submit. See [Save a snapshot](save-layout-en.md).
+> - **Configured layout**: swaps the current binding's regions on the two displays, recomputes slot geometry for the new displays, and re-applies. Split children are translated by the difference in the two displays' work-area origins (only approximate when the displays differ in size). On macOS, after validation (index, orientation, quiesce, scene stability) and before mutating the layout, only the swapped src/dst displays are settled to their home desktops (provided the layout has at least one region on src or dst; if neither display has a region, it is a structural no-op and nothing is switched). If settling fails, the home-desktop failure toast is shown and the swap aborts with the layout unchanged. The scoped re-apply after a successful swap does not switch any other (source) display.
+> - **Temporary scene**: moves the root regions (with their whole subtrees) on the two displays to the opposite display as a group and regrids them in the target display's work area; `mm` always swaps displays 0 and 1 and does not use `quick_swap`. On macOS both swapped displays are first returned to the home desktop (on failure the home-desktop failure toast is shown and the scene stays unchanged; success hides the switching toast); Windows moves the windows directly.
+> - **Snapshot scene**: rewrites the ownership of windows belonging to the two displays in the current snapshot, then re-applies through the normal snapshot restore path; the replay settles only those two src/dst displays to their home desktops (not all displays involved in the snapshot), and a settle failure shows the home-desktop failure toast and leaves the snapshot unapplied; if there is nothing to swap it only logs and does not re-submit. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `m` · Config key: `swap_displays` · Change in Settings → Hotkeys → Displays
 
@@ -122,6 +122,8 @@ After pressing `prefix+m`, wait for the OSD (or type quickly), press a single di
 
 **Out-of-range digit**: if `N` exceeds the connected display count, the OSD closes and a silent toast "No such display" (secondary "Press prefix+m to see display numbers") is shown; the sequence is cancelled without opening the picker, setting a new target, or clearing an existing sticky target.
 
+This branch does not involve any Space switch and does not return displays to the home desktop.
+
 ---
 
 ## Pattern 4: cancel
@@ -154,15 +156,15 @@ Even with correct syntax, the engine refuses to swap in these cases (explicit/de
 | No active layout in a configured layout (`current_layout` empty) | Explicit/default: log only; quick swap: silent toast "Quick swap needs an active layout" |
 | In a configured layout, quick swap cannot find a variant matching the current displays, or a `quick_swap` label cannot resolve to a physical display | Logs and shows a silent toast "No display profile matches current setup" or "Quick-swap label "…" not found" |
 | **Orientation mismatch**: after the configured-layout swap, a top-level region category's orientation is incompatible with its target display (`Any` categories are compatible) | Checked only for configured layouts, on top-level compiled regions; split children, temporary scenes, and snapshots are not checked. Explicit/default: log only; quick swap also shows silent toast "Swap blocked: orientation conflict" (with the reason) |
-| Temporary scene has no movable root region on either display; or snapshot has no windows belonging to those two displays | Log only; skips moving / skips re-submitting; no toast |
-| Temporary scene (macOS) cannot switch both displays back to the home desktop | Shows the home-desktop failure toast (missing Home shortcut or desktop unavailable); scene stays unchanged |
+| Configured layout has no region on either display; temporary scene has no movable root region on either display; or snapshot has no windows belonging to those two displays | Configured layout: structural no-op, no desktop switch; temporary scene / snapshot: log only, skipping the move / re-submit respectively, with no toast |
+| On macOS, the two swapped displays cannot be settled to their home desktops (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast directly ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts the swap and leaves the configured layout / temporary scene / snapshot unchanged (the configured layout attempts settling only after validation and only when src or dst has a region; the snapshot is not applied) |
 | macOS tile job still in flight | `prefix+m` is skipped (does not enter swap mode); the `mm` entry also checks again and skips |
 | Configured-layout swap timed out waiting for the background placement job to stop, or current layout changed while waiting; temporary-scene swap timed out waiting to stop | Abandons the swap; log/debug log only |
 | Configured layout has no compiled result for the current binding | Silent skip |
 
 Orientation mismatch is the most common rejection (configured layouts only). Workaround: add a portrait-suited variant for the binding on the Layouts page, or align the two displays' orientations on the Display Profiles page.
 
-**Silent hint toggle**: quick-swap precondition hints and the `mNo` out-of-range hint are controlled by Hotkeys → Silent action hint (`[hotkey].silent_op_toast`, on by default); when off they only log, and when on the same hint appears at most once every 3 seconds. The macOS temporary-scene home-desktop failure toast is shown directly and is not controlled by this toggle.
+**Silent hint toggle**: quick-swap precondition hints and the `mNo` out-of-range hint are controlled by Hotkeys → Silent action hint (`[hotkey].silent_op_toast`, on by default); when off they only log, and when on the same hint appears at most once every 3 seconds. Home-desktop failure toasts for settling displays during configured-layout, temporary-scene, or snapshot swaps are shown directly and are not controlled by this toggle.
 
 After a successful swap, if re-applying windows fails, the changed current layout or snapshot is not rolled back; only an error log is written.
 

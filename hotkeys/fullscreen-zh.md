@@ -28,6 +28,8 @@ title: prefix+z — 区域临时全屏
 >
 > 临时平铺场景（`prefix+a` / `prefix+t` 打开）里同样生效；离开临时场景时，临时场景里带全屏标记的窗口会恢复到原 leaf 矩形。
 
+macOS 上，在确定目标 region 及目标窗口有效之后、执行全屏切换之前，会先把目标 region 所在显示器切回主桌面（已位于主桌面则跳过；共享 Space 模式只切一次）。切回失败时显示主桌面失败提示并中止，不改变全屏状态。没有当前场景、目标 region 无效或目标窗口已死时会在切回桌面之前静默跳过，不会切换桌面。
+
 ---
 
 ## 为什么叫「临时全屏」
@@ -76,6 +78,8 @@ title: prefix+z — 区域临时全屏
 
 ## 拒绝条件
 
+以下情况都在切回主桌面之前被拒绝，因此不会切换桌面：
+
 | 情况 | 行为 |
 |---|---|
 | 当前是快照场景 | 静默（快照没有可操作 region） |
@@ -84,13 +88,14 @@ title: prefix+z — 区域临时全屏
 | 目标 region（有选区时为选区，否则为 region 0）在当前场景找不到对应 region | 静默；同时清掉该 `(binding, variant, target)` 的过期全屏标记 |
 | 目标 region 的槽位没有窗口 | 静默；同时清掉该过期全屏标记 |
 | 目标窗口已死 | 静默；同时清掉该过期全屏标记 |
+| macOS 无法把目标 region 所在显示器切回主桌面（缺少或禁用了「切换到桌面 N」快捷键、桌面不可用或拓扑不匹配） | 显示主桌面失败提示（缺少或禁用快捷键时 `需要「切换到桌面 {n}」快捷键`，否则「无法返回目标屏桌面」）；中止本次全屏操作 |
 
 ---
 
 ## 不是真正的全屏 API
 
-这里的「全屏」在两端都是把窗口占满显示器的可见工作区（避开任务栏 / Dock），**不是**系统独占全屏或原生全屏：
+这里的「全屏」在两端都是把窗口占满显示器的可见工作区（避开任务栏 / Dock），**不是**系统独占全屏或原生全屏（不会创建或进入原生全屏 Space）；但 macOS 上执行前会先把目标显示器切回主桌面：
 
 - Windows：进入走 `place_maximized`（窗口在别的显示器时先还原并用 `SetWindowPos` 搬到目标屏工作区，然后激活并 `maximize_native` → `ShowWindow(SW_MAXIMIZE)`）。这是普通的最大化窗口状态，不是 Win+Shift+Enter 那种独占全屏，不会触发显示器模式切换，也不会让游戏走全屏渲染路径。
-- macOS：进入走 `place_maximized`，用 AX 把窗口几何改为目标显示器的可见工作区（`visibleFrame`），不会调用 AppKit 原生全屏切换，也不切换 Space。
+- macOS：进入走 `place_maximized`，用 AX 把窗口几何改为目标显示器的可见工作区（`visibleFrame`），不会调用 AppKit 原生全屏切换，也不会创建或进入原生全屏 Space；但执行全屏切换前会先把目标 region 所在显示器切回主桌面（失败则提示并中止）。
 - 退出时：普通 region 用 `place_window_verified` 放回原 region 矩形（600 ms 校验预算；macOS 校验未落定只记录警告日志）；`is_native_maximize` 的 region 走 `place_maximized`（Windows 仍是 `SW_MAXIMIZE`，macOS 仍是可见工作区）。

@@ -23,8 +23,8 @@ After `prefix+t`, you have about **1 second** to choose the count:
 | Digit `1`–`9` | Tiles that many windows immediately |
 | `0` | Tiles 10 windows immediately |
 | `Enter` | Tiles the default count immediately |
-| `Esc` | Cancels; the key is swallowed |
-| Any other key | Cancels (exceptions below); on Windows the key passes through to the foreground window, while on macOS mapped keys are swallowed instead |
+| `Esc` | Cancels; the key is swallowed and neither switches desktops nor tiles |
+| Any other key | Cancels (exceptions below) and likewise neither switches desktops nor tiles; on Windows the key passes through to the foreground window, while on macOS mapped keys are swallowed instead |
 | Nothing (after ~1 second) | Tiles the default count |
 
 - The count is a single digit; pressing it runs the tiling right away, with no Enter needed.
@@ -67,7 +67,7 @@ Change it in Settings → System → Engine → "Default recent-window tile coun
 ## Platform notes
 
 - **Windows**: windows that run at a higher integrity level than gmux (elevated windows, which UIPI refuses to place) are excluded from the candidates. After tiling, only the stacking order is adjusted; nothing is focused automatically.
-- **macOS**: candidates are ordinary windows on each display's home Space. On `prefix+t`, it first checks Accessibility permission (if revoked, shows a toast and stops), then cancels and waits for any in-progress placement to settle (on timeout it silently skips), and then enters the 1-second count phase. If Settings → System → Engine → "Switch to the home desktop before opening the app list" is on (the default), it switches the displays back to their home desktops before entering the count phase (only when a switch is needed); if that fails it shows a toast and skips. Placement runs asynchronously in a background job; while the job is pending, actions that would change the current layout (such as `prefix+r`, `prefix+m`, and region actions) are skipped, while `prefix+q` still shows the temporary layout. When placement finishes, the most recently used window is focused automatically.
+- **macOS**: candidates are ordinary windows on each display's home Space. On `prefix+t`, it first checks Accessibility permission (if revoked, shows a toast and stops), then cancels and waits for any in-progress placement to settle (on timeout it silently skips), and then enters the 1-second count phase without switching desktops. Only after the count is confirmed (digit 1–9, `0` = 10, `Enter`, or the timeout default) does it unconditionally settle all displays back to their home desktops, then tile; if settling fails it shows the home-desktop failure toast and skips tiling this time. `Esc` or another cancel key (or a cancelled count) neither switches desktops nor tiles. Recent-window recording is paused during quiesce, settling, and tiling so foreground events from switching do not reorder the candidates. Placement runs asynchronously in a background job; while the job is pending, actions that would change the current layout (such as `prefix+r`, `prefix+m`, and region actions) are skipped, while `prefix+q` still shows the temporary layout. When placement finishes, the most recently used window is focused automatically.
 
 ---
 
@@ -103,7 +103,7 @@ After a successful tile, the placed windows form an in-memory **temporary layout
 - If `tile_recent` is left at its default and `t` is already taken by another action or a binding key, `tile_recent` is disabled automatically (no error, no override). If `tile_recent` is configured explicitly with a chord that conflicts with another action or binding key, config validation reports an error. Pick a free chord for it in Settings → Hotkeys.
 - Setting `tile_recent = ""` (or `nochord`) explicitly disables it.
 - If the current desktop has no windows that can be tiled, it silently skips.
-- On macOS, if Accessibility permission has been revoked, it shows a toast and skips; if "Switch to the home desktop before opening the app list" is on and switching fails, it also shows a toast and skips; if waiting for an in-progress placement to settle times out, it silently skips.
+- On macOS, if Accessibility permission has been revoked, it shows a toast and skips; if settling all displays back to their home desktops fails after the count is confirmed, it shows the home-desktop failure toast and skips; if waiting for an in-progress placement to settle times out, it silently skips.
 
 ---
 

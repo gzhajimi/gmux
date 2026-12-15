@@ -27,6 +27,8 @@ title: prefix+x — Close region window
 
 > One-shot: either `prefix+q` → `x` → `digit` or `prefix+q` → `digit` → `x` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
 
+On macOS, on the region path (temp-open layer empty), after the target region and a valid window are resolved, and before closing the window, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without closing the window or reclaiming the region. With no available layout, an invalid target region, or a missing window, it silently skips before settling, so no desktop switch occurs. The temp-open layer branch (consuming a window opened by `prefix+o`) is not a region action and does not switch desktops.
+
 ---
 
 ## Close semantics
@@ -42,6 +44,7 @@ title: prefix+x — Close region window
 - macOS Accessibility is unavailable or lost mid-handling: show "Accessibility permission was revoked" and keep the entry.
 - A stale or gone entry never falls back to closing the region's window. The temp-open layer runs before the snapshot check and the macOS tile-job check, so it is still handled on snapshot scenes or while a tile job is in flight.
 - Apart from `prefix+o` / `prefix+d` / `prefix+x`, any other shortcut or layout binding clears the whole temp-open layer; another `prefix+o` pushes onto it (see [prefix+o — Open window](open-window-en.md)).
+- The temp-open layer branch is not a region action and does not switch desktops (does not return displays to the home desktop).
 
 The selected region's window goes through the app's own close flow:
 
@@ -79,7 +82,7 @@ The probe is skipped on macOS when Accessibility is unavailable or lost during t
 
 ## Rejection conditions
 
-These all describe the region path when the temp-open layer is empty; when the temp-open layer is non-empty, only its top entry is handled as above and the region path is never reached.
+These all describe the region path when the temp-open layer is empty; when the temp-open layer is non-empty, only its top entry is handled as above and the region path is never reached. All of these rejections happen before settling the home desktop, so no desktop switch occurs; the temp-open top-entry path also does not switch desktops.
 
 | Situation | Behavior |
 |---|---|
@@ -88,6 +91,7 @@ These all describe the region path when the temp-open layer is empty; when the t
 | Current scene is a snapshot | Region action is not executed |
 | selected_region has no available region, no window in that slot, or its window no longer exists | Silent; also clears the stale fullscreen flag for that target region |
 | A macOS tile job is still in progress | Action skipped (log only) |
+| On macOS, the target region's display cannot be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts the close without closing the window or reclaiming the region |
 
 ---
 

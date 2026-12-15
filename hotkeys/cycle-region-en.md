@@ -39,10 +39,10 @@ The layout puts Chrome in region 0, but you have 5 Chrome windows open. The firs
 The engine builds the candidate list in this order:
 
 1. Locates the target region's app (the live layout's visible leaf first, falling back to the compiled region) and confirms the target display exists.
-2. On macOS, prepares the target display's workspace (brings it back to its home desktop); Windows has no such step.
+2. After the target region, app, and display-topology checks pass, macOS settles all displays back to their respective home desktops (displays already home are skipped; in shared-Spaces mode the group is switched once); if settling fails, it shows the home-desktop failure toast and aborts before window discovery (no region-warning OSD). Windows has no such step.
 3. Collects the app's currently available windows:
    - Windows: windows returned by `find_windows_for_app`.
-   - macOS: windows must also be claimable on displays that settled home this round; windows on other Spaces or in a native-fullscreen Space do not participate.
+   - macOS: the enumerated windows must be on displays settled to their home desktop (candidates must be on home desktops); windows on other Spaces or in a native-fullscreen Space do not participate.
 4. Excludes windows occupied by other regions (windows assigned to other regions in the current binding; on macOS, live leaf windows of other regions are excluded as well).
 5. Merges with MRU order: known candidates come first in MRU order, unknown ones follow in discovery order, and duplicates are removed.
 6. A new session starts at the list head; if the list has more than 1 entry and the head is the current window, it skips the head and starts at entry 2.
@@ -108,7 +108,7 @@ Selection is remembered per binding (storing `(binding, variant, region_id)`): a
 | No layout currently available / current scene has no compiled binding | Silent |
 | Target region is found in neither the live layout nor the compiled regions | Silent |
 | Target display does not exist, or on macOS the layout does not match the current display topology | Silent |
-| On macOS the target display could not be brought back to its home desktop (blocked) | Shows a region warning OSD; does not cycle |
+| On macOS not every display could be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts this action without cycling and without a region warning OSD |
 | The region's app is not in `[apps]` | Returns an error; the caller only logs it and shows no UI message |
 | No claimable candidate windows | Silent |
 | Not enough candidates (Windows: <2; macOS: <2 and not the "sole candidate differs from the remembered window" case) | Silent |

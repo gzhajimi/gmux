@@ -207,7 +207,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 Notes:
 
 - `list_layouts` and `list_apps` share `layout_list_timeout_ms` (default 30000 ms) as the OSD maximum display time; both support hjkl navigation and timeout close — see each doc for mouse-click semantics.
-- `list_apps` needs Accessibility permission on macOS; when `[engine] list_apps_switch_home` is on (the default), gmux first switches every display back to its home Space before collecting windows.
+- `list_apps` needs Accessibility permission on macOS; before collecting windows it unconditionally settles every display back to its own home desktop (on failure it shows the home-desktop failure toast and does not open the OSD).
 - `tile_recent`'s default count comes from `[engine] recent_tile_count`: `"auto"` (default) gives 3/4/5 for 1/2/3 displays, 5 for 4 displays, and the display count for 5+; it can also be a fixed 1–10 value. The tiling result becomes a temporary layout.
 
 ### 2.4 Region operation hotkeys
@@ -247,7 +247,7 @@ Notes:
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | System-level show desktop / restore: Windows uses Shell COM `ToggleDesktop`; macOS synthesizes F11 (needs Accessibility permission) |
+| [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | System-level show desktop / restore: Windows uses Shell COM `ToggleDesktop`; macOS first settles all displays to their home desktops (on failure aborts without sending F11), then synthesizes F11 (needs Accessibility permission) |
 | [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-run the current configured layout or snapshot; clears the current scene's selection, configured-layout temporary fullscreen and live split, and the global cycle session; skipped for `prefix+a` / `prefix+t` temporary layouts |
 | [`open_help`](hotkeys/open-help-en.md) | `?` | `Ctrl+M ?` | Open the Settings window's Help page (focus and navigate if already open); `?` normalizes to `/` in the engine, no Shift required |
 
@@ -277,7 +277,7 @@ Notes:
 
 "Hotkeys → Silent action hint" is on by default: when a hotkey is pressed but preconditions are not met (e.g. no available layout, split has no apps or needs a layout first, no apps to open for a window, `prefix+m` swap preconditions not met), a short one-line hint appears in the center of the anchored display's work area (focused window's display → cursor's display → configured default display), so you don't think "nothing happened" when it was silently dropped. The same hint appears at most once every 3 seconds; when off, these silent paths only log.
 
-Not every failure is controlled by this switch: Accessibility permission revoked, macOS show-desktop unavailable, home-Space switch failure / missing shortcut, temporary window changed, snapshot save / empty capture / no restorable windows, etc. are still shown directly. A too-small region for `prefix+c` no longer emits a "region too small" hint; it locks to `replace` and opens the picker.
+Not every failure is controlled by this switch: Accessibility permission revoked, macOS show-desktop unavailable, home-desktop return failure / missing shortcut, temporary window changed, snapshot save / empty capture / no restorable windows, etc. are still shown directly. A too-small region for `prefix+c` no longer emits a "region too small" hint; it locks to `replace` and opens the picker.
 
 ### 2.8 One-click reset to defaults
 
@@ -291,7 +291,7 @@ The "Reset to defaults" button at the top right of the Hotkeys page resets prefi
 |---|---|
 | **App Match** (Windows sidebar) | View each registered app's launch method and window-matching signal; re-match after a window's shape changes |
 | **System → Language** | Change the UI language (follow system / 中文 / English / 日本語) |
-| **System → Engine** | Toggle auto-spawn when a window slot lacks windows and switch to home Space before the app list; adjust the snapshot visibility threshold and recent window tile count |
+| **System → Engine** | Toggle auto-spawn when a window slot lacks windows; adjust the snapshot visibility threshold and recent window tile count |
 | **System → Logs** | Set log level, directory, rotation policy; export the diagnostics zip |
 | **License** (builds with license activation, e.g. macOS) | View license/trial state and activate or renew |
 | **Help** | Quick reference for the current prefix, visible bindings' trigger keys, and all enabled action chords grouped by action (click to open each doc) — handy after editing hotkeys |

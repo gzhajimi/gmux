@@ -21,8 +21,7 @@ title: prefix+a — List windows by app
 - **macOS**: Accessibility permission is required. The app list comes from NSWorkspace and excludes terminated apps, apps hidden with `Cmd+H`, and gmux itself.
 - macOS includes only Accessibility windows that qualify: `AXWindow` role, with empty, standard-window or dialog subrole; at least 100×100 when not minimized; and correlated with the system window list to obtain a frame. Native-fullscreen windows and windows definitely in another Space are excluded. If Space membership cannot be read, the window is kept conservatively.
 - On macOS, bundled apps are grouped by bundle ID (localized name and icon are preferred); bundle-less processes are grouped by app path or executable name.
-- **macOS home desktop**: when `[engine] list_apps_switch_home` (default `true`) is enabled, every display is first settled back to its own home desktop before the window list is collected. Displays that need switching show a "switching to the home desktop" toast first; in shared-Spaces mode one authority display performs a single switch for the group. Settling stops at the first failure: a missing "Switch to Desktop N" shortcut or an unavailable desktop shows the corresponding toast and the OSD does not open for this press (displays already settled home are not rolled back).
-- When `list_apps_switch_home` is disabled, desktops are not switched beforehand, but the Space filter above still applies: only windows in each display's home Space are listed, and native-fullscreen or other-Space windows still do not appear, so the list can be empty.
+- **macOS home desktop**: before collecting the window list, gmux unconditionally settles every display back to its own home desktop. Displays that need switching show a "switching to the home desktop" toast first; in shared-Spaces mode one authority display performs a single switch for the group; displays already home are skipped, and success hides the switching toast. Settling stops at the first failure: a missing or disabled "Switch to Desktop N" shortcut, an unavailable desktop, or a display topology mismatch shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"), and the OSD does not open for this press (displays already settled home are not rolled back).
 
 ---
 
@@ -108,7 +107,7 @@ Once the tiling result includes at least one window, those windows form a **temp
 
 - If the default chord `a` is claimed by another explicit action or a binding key, `list_apps` is silently disabled (no error, no override). Rebind it to a free chord in Settings → Hotkeys; an explicitly configured chord that collides with another action or binding fails config validation.
 - On macOS, if Accessibility permission is missing or was revoked, an Accessibility-permission toast is shown and the OSD does not open.
-- On macOS with `list_apps_switch_home` enabled, if not every display can be settled to its home desktop (for example an unavailable desktop or a missing "Switch to Desktop N" shortcut), the corresponding toast is shown and the OSD does not open.
+- On macOS, if not every display can be settled to its home desktop (for example a missing or disabled "Switch to Desktop N" shortcut, an unavailable desktop, or a display topology mismatch), the home-desktop failure toast is shown and the OSD does not open.
 - On macOS, if an in-progress placement cannot quiesce in time, this `prefix+a` press is skipped and the OSD does not open.
 - If no groupable windows are collected, or no display information is available, the OSD does not open.
 

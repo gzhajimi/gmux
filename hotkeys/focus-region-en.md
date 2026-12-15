@@ -27,6 +27,8 @@ title: prefix+g — Focus region
 
 Actual order: `restore_if_needed` (restores the window state described above) → `activate` (Windows: temporarily set TOPMOST then remove it, plus `SetForegroundWindow`; macOS: activate the app plus `AXRaise`) → move the mouse to the title bar → on macOS 14+ (and when the OS version cannot be parsed; skipped on macOS 13) verify focus: if the target app is not frontmost, reactivate it once (log a warning if it still is not); when the app's AX focused window does not match the target, set `AXMain`/`AXFocused` and call `AXRaise` again; a remaining mismatch is only logged as a warning → record the window as a recent use (updates the `prefix+t` recent list; Windows filters out shell windows and system shell processes, and targets that cannot be resolved are skipped).
 
+On macOS, after the selected region and a valid target window are confirmed, and before restoring/activating, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without restoring, activating, moving the mouse, or recording a recent use. With no selected region, no remembered window in that slot, or a dead window, it silently returns before settling, so no desktop switch occurs.
+
 Cursor position: on Windows, the horizontal center of the window rectangle at top + `SM_CYCAPTION / 2`, set with `SetCursorPos`; if reading the rectangle or setting the cursor fails, this action returns an error and skips the remaining steps (including focus verification and the recent-use record). On macOS, the horizontal center of the AX window frame at top + 12 pt, set with `CGWarpMouseCursorPosition`, always returning success; if the window cannot be resolved or its frame cannot be read, the cursor is not moved.
 
 This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`): have a selection in that scene (for example via `prefix+q N` or by left-clicking a layout window), then press `prefix+g`.
@@ -48,7 +50,7 @@ This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`):
 
 ## Rejection conditions
 
-`prefix+g` is **stricter** than other region actions — it does not fall back to region 0:
+`prefix+g` is **stricter** than other region actions — it does not fall back to region 0. With no selected region, no remembered window, or a dead window, it rejects silently before settling the home desktop, so no desktop switch occurs:
 
 | Situation | Behavior |
 |---|---|
@@ -57,6 +59,7 @@ This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`):
 | The window in that slot is dead | Silent |
 | Current scene is a snapshot | Silent (snapshots have no editable regions) |
 | A macOS tile job is running | Silent skip (all region actions are gated) |
+| On macOS, the target region's display cannot be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts focus without restoring, activating, moving the mouse, or recording a recent use |
 | Windows fails to read the window rectangle or call `SetCursorPos` | Returns an error (only logged; no UI message); the window has been activated, but subsequent steps (including focus verification and the `prefix+t` recent-use record) are skipped |
 
 > If you want to "focus region 0 no matter what", do it in one chord: `prefix+q` → `0` → `g` (selects region 0 and focuses it immediately).

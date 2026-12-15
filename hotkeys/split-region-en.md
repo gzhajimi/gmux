@@ -29,6 +29,8 @@ title: prefix+c — Add an app to a region
 
 **First press**: if there is no active layout, `prefix+c` does not open the picker; it loads the first currently available live layout and shows `split_bootstrap_press_again` ("Layout placed — press again to split"). Press `prefix+c` again once the layout exists to open the picker. If no live layout is available, it only shows `split_no_layout`.
 
+On macOS, after the quiesce, layout, target-leaf, and app preconditions pass, and before opening the app picker, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without opening the picker. If the picker is opened and then canceled or times out, the target display already settled home stays home. Precondition failures such as no available layout, snapshot scene, no apps, or a non-leaf target do not trigger a switch; the first-press bootstrap that loads the first available layout when no layout is active follows the normal layout-switch rules when applying that layout.
+
 ---
 
 ## What if no region is selected
@@ -87,16 +89,17 @@ Each row shows the app icon + name; apps with open windows show a window-count b
 
 ## Rejection conditions
 
-Under the following, `prefix+c` does not execute or does not open the picker (silent toast text is shown when `silent_op_toast` is enabled):
+Under the following, `prefix+c` does not execute or does not open the picker (silent toast text is shown when `silent_op_toast` is enabled). All of these rejections happen before settling the home desktop, so no desktop switch occurs (exception: the bootstrap that loads the first layout when no layout is active follows the normal layout-switch rules):
 
 | Situation | Toast / behavior |
 |---|---|
 | Current scene is a snapshot | Silently does nothing |
 | No current layout and no available live layout | `split_no_layout` |
-| No current layout, but an available layout exists | Picker does not open; loads the first available layout and shows `split_bootstrap_press_again`; press again to split |
+| No current layout, but an available layout exists | Picker does not open; loads the first available layout and shows `split_bootstrap_press_again`; press again to split (applying that layout follows the normal layout-switch rules) |
 | Selected region is not a leaf (already split into an internal node or missing) | `split_not_leaf` |
 | Target region is too small to split | Not rejected: picker opens as usual, mode forced to replace with `Tab` locked |
 | No registered apps in the config | `split_no_apps` |
+| On macOS, the target region's display cannot be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast directly ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); does not open the app picker |
 | Pressed Enter when the search filter has no matches | Closes the picker, shows `split_no_match` (with the query), clears the query |
 | Race with a layout switch at commit, no window acquired / launch failed, layout write-back failed | Silently abandoned (logged only); layout unchanged |
 
@@ -117,7 +120,7 @@ Under the following, `prefix+c` does not execute or does not open the picker (si
 - App picked (digit / Enter) → executes immediately in the current mode:
   - **Split**: cuts the original region into two halves along its longer dimension (left/right when width ≥ height, otherwise top/bottom). The original region becomes an internal node; the left/top child inherits the original window, app, and args, and the right/bottom child receives the new app's window. The parent's old slot record is cleared, and the two new regions use the two smallest unused ids (which may reuse released ids); each window moves to its region, selection moves to the right/bottom child (the side holding the new app), and OS foreground focus stays on the original window (last activated). Acquiring the new window follows the reuse / launch rules above.
   - **Replace**: replaces the target region's window in place. The region id, rectangle, display, and layout tree stay unchanged; the region's old args and native-fullscreen flag are cleared; the **old window is not closed or moved**, keeping its geometry. The new window is placed into the original region rectangle and activated; if the region was in a fullscreen state, the new window is placed fullscreen via maximize + layer. Selection stays on the same region, slot memory drops the old record and records the new window, and that binding's cycle session is cleared.
-- Cancel / timeout → no region or window is modified.
+- Cancel / timeout → no region or window is modified; however, a target display already settled to its home desktop before the picker opened stays home and is not rolled back.
 - Scene changed before commit, no window acquired or launch failed, layout write-back failed → silently abandoned; layout unchanged.
 
 ---

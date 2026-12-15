@@ -28,6 +28,8 @@ title: prefix+z — Region temporary fullscreen
 >
 > This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`); when leaving the temporary scene, windows marked fullscreen there are restored to their original leaf rectangles.
 
+On macOS, after the target region and its window have been resolved, and before toggling fullscreen, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without changing the fullscreen state. With no current scene, an invalid target region, or a dead target window, the action is silently skipped before settling, so no desktop switch occurs.
+
 ---
 
 ## Why it's called "temporary fullscreen"
@@ -76,6 +78,8 @@ After `prefix+x` closes the region's current window, or `prefix+d` collapses tha
 
 ## Rejection conditions
 
+All of the following are rejected before settling the home desktop, so no desktop switch occurs:
+
 | Situation | Behavior |
 |---|---|
 | Current scene is a snapshot | Silent (snapshots have no editable regions) |
@@ -84,13 +88,14 @@ After `prefix+x` closes the region's current window, or `prefix+d` collapses tha
 | Target region (the selected region, otherwise region 0) has no matching region in the current scene | Silent; also clears the stale fullscreen flag for that `(binding, variant, target)` |
 | The target region's slot has no window | Silent; also clears that stale fullscreen flag |
 | The target window is dead | Silent; also clears that stale fullscreen flag |
+| On macOS, the target region's display cannot be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts this fullscreen action |
 
 ---
 
 ## Not a real fullscreen API
 
-"Fullscreen" here means filling the display's visible work area (avoiding the taskbar / Dock) on both platforms — it is **not** the operating system's exclusive fullscreen or native fullscreen:
+"Fullscreen" here means filling the display's visible work area (avoiding the taskbar / Dock) on both platforms — it is **not** the operating system's exclusive fullscreen or native fullscreen (it never creates or enters a native-fullscreen Space); on macOS, however, it first settles the target display back to its home desktop:
 
 - Windows: entering uses `place_maximized` (if the window is on another display, it is first restored and moved to the target display's work area with `SetWindowPos`, then activated and `maximize_native` → `ShowWindow(SW_MAXIMIZE)`). This is ordinary maximized-window state, not the exclusive fullscreen of Win+Shift+Enter; it does not trigger a display-mode switch and does not push games into the fullscreen rendering path.
-- macOS: entering uses `place_maximized`, which uses AX to set the window geometry to the target display's visible work area (`visibleFrame`); it does not toggle AppKit native fullscreen or switch Spaces.
+- macOS: entering uses `place_maximized`, which uses AX to set the window geometry to the target display's visible work area (`visibleFrame`); it does not toggle AppKit native fullscreen and never creates or enters a native-fullscreen Space. Before acting (enter or exit), it first settles the target region's display back to its home desktop (a failure is toasted and aborts the action).
 - Exiting: an ordinary region is returned to its original region rectangle with `place_window_verified` (600 ms verification budget; on macOS a verification failure is only logged); an `is_native_maximize` region uses `place_maximized` (still `SW_MAXIMIZE` on Windows and the visible work area on macOS).

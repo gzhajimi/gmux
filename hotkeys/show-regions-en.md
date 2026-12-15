@@ -42,6 +42,8 @@ You can skip `prefix+q`: **left-click a window in the current layout**. As long 
 
 ## Four usage patterns
 
+> **macOS Space switching**: opening `prefix+q` for region selection, per-digit previews, and select-only commits (`Enter` or timeout) **do not** switch desktops. Running an action through `prefix+q` in one chord (number first or action key first, i.e. `q:<cmd>:n`) follows the executed action’s rule: `g / c / x / d / z` settle region N’s display home, while `e / f` settle all displays home; a settle failure shows that action’s failure toast and aborts.
+
 ### Pattern 1: select a region (number first, select only)
 
 ```
