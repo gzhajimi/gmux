@@ -200,7 +200,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | [`prev_layout`](hotkeys/prev-layout-zh.md) | `p` | `Ctrl+M p` | 在同一序列中向前循环；每前进一步都要重新按完整 `prefix+p` |
 | [`last_layout`](hotkeys/last-layout-zh.md) | `l` | `Ctrl+M l` | 在最近两个成功记录的配置布局或快照之间切换；临时平铺布局不写入历史 |
 | [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 列出配置布局与快照；hjkl 选择、Tab 切换最近/原始排序、Space 切换详情、`/` 搜索（支持拼音）、d 删除快照、Enter 确认 |
-| [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭窗口（卡片移除、OSD 保持打开）；`/` 搜索 |
+| [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭窗口、d 最小化窗口（卡片移除、OSD 保持打开）；`/` 搜索 |
 | [`tile_recent`](hotkeys/tile-recent-zh.md) | `t` | `Ctrl+M t` | 按最近使用顺序把最近 N 个窗口平铺到各显示器；1 秒内可按数字 1–9（0 = 10）、Enter 用默认值或 Esc 取消 |
 | [`save_layout`](hotkeys/save-layout-zh.md) | `s` | `Ctrl+M s` | 把当前窗口布局保存为内存快照（重启丢失），加入 `prefix+n/p/l` 与 `prefix+w` 导航；空采集不建快照但会消耗一个序号 |
 

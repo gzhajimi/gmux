@@ -200,7 +200,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 | [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Cycle backward through the same sequence; every step needs a full `prefix+p` |
 | [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recently successfully recorded configured layouts or snapshots; temporary tiling layouts are not recorded |
 | [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | List configured layouts and snapshots; hjkl select, Tab toggles Recent/Original order, Space toggles detail, `/` search (pinyin supported), d deletes a snapshot, Enter confirms |
-| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes windows (card removed, OSD stays open); `/` search |
+| [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes windows, d minimizes windows (card removed, OSD stays open); `/` search |
 | [`tile_recent`](hotkeys/tile-recent-en.md) | `t` | `Ctrl+M t` | Tile the N most recently used windows across displays; within 1 s press digit 1–9 (0 = 10), Enter for the default, or Esc to cancel |
 | [`save_layout`](hotkeys/save-layout-en.md) | `s` | `Ctrl+M s` | Save the current arrangement as an in-memory snapshot (lost on restart), added to prefix+n/p/l and prefix+w navigation; an empty capture creates no snapshot but still consumes a sequence number |
 
