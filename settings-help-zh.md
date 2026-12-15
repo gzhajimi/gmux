@@ -241,6 +241,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-zh.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter` 或 `Ctrl+M m <digit> o` | 交换两块屏的整套布局：`mm` 快速交换（配置了 `quick_swap` 用它，否则当前物理屏 0/1）、两位数字直接交换、数字+Enter 与默认屏交换、数字+o 设为粘性目标并在该屏打开 `prefix+o` 选择器 |
+| [`swap_regions`](hotkeys/swap-regions-zh.md) | `e` | `Ctrl+M e` | 交换当前选中与上一个选中的 region；只有两个 region 时直接交换，空位也交换应用归属；支持配置布局和 `prefix+a/t` 临时布局，快照暂不支持 |
 
 「其他」分组（页面分类：「快捷键 → 动作快捷键 → 其他」）：
 
@@ -280,7 +281,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 ### 2.8 一键恢复默认
 
-「快捷键」页右上的「恢复默认」按钮会把 prefix、5 个超时字段（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）以及全部 19 个动作 chord 重置回首次启动的默认值（会移除已废弃的 `region_input_timeout_ms`）。静默提示开关、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` 等其它设置保持不变。如果默认值会和你已有的某条绑定撞键，恢复会被拒绝并列出冲突，让你先手动改键。
+「快捷键」页右上的「恢复默认」按钮会把 prefix、5 个超时字段（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）以及全部 20 个动作 chord 重置回首次启动的默认值（会移除已废弃的 `region_input_timeout_ms`）。静默提示开关、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` 等其它设置保持不变。如果默认值会和你已有的某条绑定撞键，恢复会被拒绝并列出冲突，让你先手动改键。
 
 ---
 

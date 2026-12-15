@@ -241,6 +241,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 | アクション名 | デフォルトキー | 完全シーケンス | 役割 |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-ja.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter`、または `Ctrl+M m <digit> o` | 2 つのディスプレイ間でレイアウト全体を交換：`mm` クイック交換（`quick_swap` 設定時はそれを、未設定時は物理ディスプレイ 0/1）、2 桁の数字で直接交換、数字+Enter で既定ディスプレイと交換、数字+o でスティッキーターゲットを設定しそのディスプレイで `prefix+o` ピッカーを開く |
+| [`swap_regions`](hotkeys/swap-regions-ja.md) | `e` | `Ctrl+M e` | 現在と直前に選択した領域を交換。領域が 2 つだけなら直接交換します。空のアプリ割り当ても交換します。設定レイアウトと `prefix+a/t` の一時レイアウトに対応し、スナップショットは対象外です。 |
 
 「その他」グループ（ページ分類: 「ホットキー → アクションコード → その他」）:
 
@@ -280,7 +281,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 ### 2.8 ワンクリックでデフォルトに戻す
 
-「ホットキー」ページ右上の「デフォルトに戻す」ボタンは、prefix、5 つのタイムアウト項目（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）、および 19 個のアクション chord すべてを初回起動時のデフォルト値にリセットします（廃止された `region_input_timeout_ms` も削除されます）。サイレントヒントのスイッチ、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` などの他の設定は変更されません。デフォルト値が既存のバインディングとキー競合する場合、リセットは拒否され競合一覧が表示されるので、先に手動でキーを変更してください。
+「ホットキー」ページ右上の「デフォルトに戻す」ボタンは、prefix、5 つのタイムアウト項目（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）、および 20 個のアクション chord すべてを初回起動時のデフォルト値にリセットします（廃止された `region_input_timeout_ms` も削除されます）。サイレントヒントのスイッチ、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` などの他の設定は変更されません。デフォルト値が既存のバインディングとキー競合する場合、リセットは拒否され競合一覧が表示されるので、先に手動でキーを変更してください。
 
 ---
 

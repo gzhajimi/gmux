@@ -30,7 +30,7 @@ Pressing prefix enters the **AwaitingChord state**; when idle the engine does no
 
 1. The default wait is **2000 ms** (adjustable in **Hotkeys → Prefix key → PREFIX timeout**). The Settings UI and the write command enforce a **500 ms** minimum, and the runtime treats values below 500 ms as 500 ms; Windows has no upper bound, macOS clamps to **500–10000 ms**.
 2. The next key during the wait decides what happens:
-   - A built-in action chord (19 default actions: `n/p/l/r/f/q/z/m/space/w/g/c/x/d/o/?/a/s/t`; `?` is equivalent to `/`) → fires that action.
+   - A built-in action chord (20 default actions: `n/p/l/r/f/q/z/m/e/space/w/g/c/x/d/o/?/a/s/t`; `?` is equivalent to `/`) → fires that action.
    - A binding key (valid keys in the next section) → fires that binding.
    - `Esc` → silent cancel (the key is swallowed).
    - Timeout with no key → silent cancel.

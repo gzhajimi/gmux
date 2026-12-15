@@ -241,6 +241,7 @@ Notes:
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m`, `Ctrl+M m <digit><digit>`, `Ctrl+M m <digit> Enter`, or `Ctrl+M m <digit> o` | Swap the entire layout between two displays: `mm` quick swap (uses configured `quick_swap`, otherwise physical displays 0/1), two digits swap directly, digit+Enter swaps with the default display, digit+o sets a sticky target and opens the `prefix+o` picker on that display |
+| [`swap_regions`](hotkeys/swap-regions-en.md) | `e` | `Ctrl+M e` | Swap the current and previous selected regions; with exactly two regions, swap directly. Empty app associations also swap. Supports configured and `prefix+a/t` temporary layouts; snapshots are excluded. |
 
 "Other" group (page section: "Hotkeys → Action chords → Other"):
 
@@ -280,7 +281,7 @@ Not every failure is controlled by this switch: Accessibility permission revoked
 
 ### 2.8 One-click reset to defaults
 
-The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, the 5 timeout fields (`timeout_ms`, `cycle_timeout_ms`, `layout_list_timeout_ms`, `input_timeout_ms`, `region_cleanup_interval_ms`), and all 19 action chords back to their first-launch defaults (it also removes the deprecated `region_input_timeout_ms`). Other settings such as the silent-hint toggle, `open_window_percent`, `split_default_mode`, and `picker_timeout_ms` are left unchanged. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
+The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, the 5 timeout fields (`timeout_ms`, `cycle_timeout_ms`, `layout_list_timeout_ms`, `input_timeout_ms`, `region_cleanup_interval_ms`), and all 20 action chords back to their first-launch defaults (it also removes the deprecated `region_input_timeout_ms`). Other settings such as the silent-hint toggle, `open_window_percent`, `split_default_mode`, and `picker_timeout_ms` are left unchanged. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
 
 ---
 
