@@ -34,7 +34,7 @@ The engine maintains two history slots — **current layout** and **previous lay
 - `prefix+l` switches to the previous layout and makes the old current layout the new return target.
 - Repeated presses bounce between the two most recent layouts or snapshots.
 - Temporary tiling scenes neither enter nor overwrite these two slots; triggering another layout leaves the temporary scene first.
-- Deleting a snapshot with `d` in `prefix+w` removes it from history: if it was the current layout, the current slot is cleared while the other slot stays; if it was the previous layout, the return target is cleared. A deleted snapshot therefore cannot be selected by `prefix+l` again.
+- Deleting a snapshot with `x` in `prefix+w` removes it from history: if it was the current layout, the current slot is cleared while the other slot stays; if it was the previous layout, the return target is cleared. A deleted snapshot therefore cannot be selected by `prefix+l` again.
 
 Paths that write history (see the platform timing below for exact success conditions):
 

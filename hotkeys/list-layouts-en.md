@@ -10,7 +10,7 @@ title: prefix+w — List all layouts
 
 `prefix+w` opens a centered grid OSD listing the configured layouts available for the current display set plus every in-memory snapshot; browse with hjkl and confirm with Enter. Every fresh open clears the previous query and search sub-state, starting again from the full list in Recently used order.
 
-The list also includes [saved snapshots](save-layout-en.md): their cards are labelled `.s1`, `.s2`, …, they have no direct binding key, and their detail view shows the Snapshot profile and variant `#0`. Snapshots live only in process memory and are lost on restart; press `d` in navigation mode to delete one. Restoring a snapshot only moves saved windows that still match: it launches no apps and leaves windows outside the snapshot untouched. Windows that were closed, are on another desktop, or whose saved display is gone are skipped. If at least one window is moved and the restore is not canceled, the snapshot becomes the current layout and is written to history and the recently-used record. If zero windows are moved and the restore is not canceled, a "No restorable windows" toast appears and the current layout and history stay unchanged. If the restore is canceled, it stays silent and leaves the current layout unchanged.
+The list also includes [saved snapshots](save-layout-en.md): their cards are labelled `.s1`, `.s2`, …, they have no direct binding key, and their detail view shows the Snapshot profile and variant `#0`. Snapshots live only in process memory and are lost on restart; press `x` in navigation mode to delete one. Restoring a snapshot only moves saved windows that still match: it launches no apps and leaves windows outside the snapshot untouched. Windows that were closed, are on another desktop, or whose saved display is gone are skipped. If at least one window is moved and the restore is not canceled, the snapshot becomes the current layout and is written to history and the recently-used record. If zero windows are moved and the restore is not canceled, a "No restorable windows" toast appears and the current layout and history stay unchanged. If the restore is canceled, it stays silent and leaves the current layout unchanged.
 
 > Default chord: `w` · Config key: `list_layouts` · Change in Settings → Hotkeys → Layout navigation
 
@@ -51,7 +51,7 @@ hjkl moves one step on the fixed-column grid and does not wrap:
 | `j` | Cursor down; if the cell directly below is empty but another row exists (ragged last row), jump to the last item; otherwise stay put |
 | `Space` | Toggle the detail view (see below) |
 | `Tab` | Toggle Recently used / Original order (see "OSD ordering") |
-| `d` | In navigation mode, delete the in-memory snapshot under the cursor; a no-op on configured layouts or an empty list, with the OSD staying open. In search input mode, types the character `d` |
+| `x` | In navigation mode, delete the in-memory snapshot under the cursor; a no-op on configured layouts or an empty list, with the OSD staying open. In search input mode, types the character `x` |
 | `Enter` | Confirm the layout under the cursor; on an empty list, only re-arms the timer and stays open (see "Confirm and cancel") |
 | `Esc` | Cancel and close the OSD |
 | `/` | Enter search mode; a no-op on an empty list |
@@ -59,13 +59,13 @@ hjkl moves one step on the fixed-column grid and does not wrap:
 
 Footer hints:
 
-- Navigation mode: `hjkl move · Space details · Tab sort · / search · Enter confirm · Esc cancel`; when detail is expanded, `Space details` becomes `Space collapse`; when the cursor is on a snapshot, `· d delete snapshot` is inserted.
+- Navigation mode: `hjkl move · Space details · Tab sort · / search · Enter confirm · Esc cancel`; when detail is expanded, `Space details` becomes `Space collapse`; when the cursor is on a snapshot, `· x delete snapshot` is inserted.
 - Search mode: `› {query}_   {n}/{total}  ·  Enter/Space navigate · Tab sort · Esc clear`.
 - Empty navigation list (for example after deleting every snapshot): `Tab sort · Esc close`.
 
 When a filter matches nothing, the grid shows "No matching layouts".
 
-Except for navigation-mode `Enter` / `Esc`, which close the OSD, every recognized non-terminal key resets the full auto-close countdown, including moving against a boundary, pressing `d` on a configured layout, hjkl/Space/`/` on an empty list, `Tab`, `/`, and search-mode typing, Backspace, Space, commit, discard, and mouse click—even when they cause no effective change. Unrecognized keys are swallowed (not forwarded to other windows), but they change no state and do not reset the countdown. See "Timing parameters".
+Except for navigation-mode `Enter` / `Esc`, which close the OSD, every recognized non-terminal key resets the full auto-close countdown, including moving against a boundary, pressing `x` on a configured layout, hjkl/Space/`/` on an empty list, `Tab`, `/`, and search-mode typing, Backspace, Space, commit, discard, and mouse click—even when they cause no effective change. Unrecognized keys are swallowed (not forwarded to other windows), but they change no state and do not reset the countdown. See "Timing parameters".
 
 ---
 
@@ -116,7 +116,7 @@ Key behavior:
 - `Esc`: discard the query, leave search input mode, restore the full list, and keep the OSD open; the cursor returns to the current layout (otherwise the first item), and manual flip resets.
 - `Tab`: toggles sorting in both search and navigation modes, preserving the current card, query, search state, detail/manual flip, and anchor display; it also works on an empty navigation list.
 - Mouse click (left/middle/right): acts like `Esc` in search mode—discards the query, restores the full list, and stays open; the click is not swallowed and still reaches the window underneath.
-- In search input mode, `d` is an ordinary query character and does not delete a snapshot. Unrecognized keys are swallowed, change no state, and do not reset the countdown.
+- In search input mode, `x` is an ordinary query character and does not delete a snapshot. Unrecognized keys are swallowed, change no state, and do not reset the countdown.
 
 While searching, the footer shows `› {query}_   {n}/{total}  ·  Enter/Space navigate · Tab sort · Esc clear`. After commit, the query is still retained and the list still filtered; the header count still shows `{n} / {total}`, while the footer returns to the navigation hint.
 
@@ -131,9 +131,9 @@ While searching, the footer shows `› {query}_   {n}/{total}  ·  Enter/Space n
 - **Timeout**: cancels and closes the OSD; writes no history and does not leave a temporary scene. A timeout while in search mode closes the whole OSD, not just the query.
 - **Search-mode `Esc` / mouse click**: only discards the query and returns to the full list, keeping the OSD open; this is not a cancel.
 
-### Deleting an in-memory snapshot (navigation-mode `d`)
+### Deleting an in-memory snapshot (navigation-mode `x`)
 
-- Effective only in navigation mode with the cursor on a snapshot; a no-op on configured layouts, an empty list, or in search input mode (where `d` types text). The OSD stays open, and the key is non-terminal, so it resets the countdown.
+- Effective only in navigation mode with the cursor on a snapshot; a no-op on configured layouts, an empty list, or in search input mode (where `x` types text). The OSD stays open, and the key is non-terminal, so it resets the countdown.
 - Deletion removes the snapshot from the in-process snapshot store, compiled layouts, layout history, recent-usage record, and that snapshot's selected-region, fullscreen, slot, live-layout, and cycle-session state; it closes or moves no windows.
 - It does not cancel an in-flight restore; if deletion lands just before restore completion, the restore will not write the deleted snapshot back into history or recent usage.
 - The cursor stays at the same index (the next card); deleting the last card clamps it to the new last card. Current detail visibility is preserved, while manual flip is recomputed for the new card so the next `Space` changes the detail state.
@@ -187,6 +187,6 @@ Refusals:
 
 - The Settings UI allows a minimum of `2000 ms`; backend validation also rejects values below `2000 ms`.
 - If a smaller value is edited directly into the config file, runtime clamps it to at least `500 ms`; macOS clamps runtime values to at most `10000 ms`, while Windows has no upper bound (it uses the configured value).
-- Every new session starts with the full effective timeout. Except for terminal keys such as navigation-mode `Enter` / `Esc`, every recognized non-terminal key resets the countdown to the full effective timeout, including boundary hjkl, `d` on a configured layout, hjkl/`Space`/`/` on an empty list, `Tab`, `/`, search-mode typing/Backspace/Space/`Enter` commit/`Esc` discard, and search-mode mouse click. Unrecognized keys are swallowed without resetting the countdown.
+- Every new session starts with the full effective timeout. Except for terminal keys such as navigation-mode `Enter` / `Esc`, every recognized non-terminal key resets the countdown to the full effective timeout, including boundary hjkl, `x` on a configured layout, hjkl/`Space`/`/` on an empty list, `Tab`, `/`, search-mode typing/Backspace/Space/`Enter` commit/`Esc` discard, and search-mode mouse click. Unrecognized keys are swallowed without resetting the countdown.
 - In navigation mode, `Enter` or `Esc` closes a non-empty list immediately; on an empty list, `Enter` re-enters input mode with a full timeout (closing on failure); a search-mode timeout cancels and closes the whole OSD.
 - The same field also controls the auto-close time of the `prefix+a` app-list OSD.

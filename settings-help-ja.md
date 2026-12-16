@@ -199,7 +199,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 | [`next_layout`](hotkeys/next-layout-ja.md) | `n` | `Ctrl+M n` | 利用可能な設定レイアウトとメモリ内スナップショットを元の順序で次へ循環。1 ステップごとに完全な `prefix+n` が必要 |
 | [`prev_layout`](hotkeys/prev-layout-ja.md) | `p` | `Ctrl+M p` | 同じ並びを前へ循環。1 ステップごとに完全な `prefix+p` が必要 |
 | [`last_layout`](hotkeys/last-layout-ja.md) | `l` | `Ctrl+M l` | 正常に記録された直近 2 つの設定レイアウトまたはスナップショットを行き来する。一時タイルレイアウトは履歴に記録されない |
-| [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | 設定レイアウトとスナップショットを一覧表示。hjkl 選択、Tab で最近/元の順序切替、Space で詳細切替、`/` 検索（拼音対応）、d でスナップショット削除、Enter で確定 |
+| [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | 設定レイアウトとスナップショットを一覧表示。hjkl 選択、Tab で最近/元の順序切替、Space で詳細切替、`/` 検索（拼音対応）、x でスナップショット削除、Enter で確定 |
 | [`list_apps`](hotkeys/list-apps-ja.md) | `a` | `Ctrl+M a` | アプリ別にウィンドウを集約（OSD）。Enter でそのアプリの全ウィンドウをタイル表示、x で閉じる・d で最小化（カードは削除、OSD は開いたまま）、`/` 検索 |
 | [`tile_recent`](hotkeys/tile-recent-ja.md) | `t` | `Ctrl+M t` | 最近使った順に N 個のウィンドウを各ディスプレイへタイル表示。1 秒以内に数字 1–9（0 = 10）、Enter で既定値、Esc でキャンセル |
 | [`save_layout`](hotkeys/save-layout-ja.md) | `s` | `Ctrl+M s` | 現在のウィンドウ配置をメモリ内スナップショットとして保存（再起動で消失）し、prefix+n/p/l と prefix+w のナビゲーションに追加。空のキャプチャはスナップショットを作らないが番号は消費する |
