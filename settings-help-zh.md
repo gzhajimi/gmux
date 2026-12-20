@@ -240,7 +240,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
-| [`swap_displays`](hotkeys/swap-displays-zh.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter` 或 `Ctrl+M m <digit> o` | 交换两块屏的整套布局：`mm` 快速交换（配置了 `quick_swap` 用它，否则当前物理屏 0/1）、两位数字直接交换、数字+Enter 与默认屏交换、数字+o 设为粘性目标并在该屏打开 `prefix+o` 选择器 |
+| [`swap_displays`](hotkeys/swap-displays-zh.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter`、`Ctrl+M m <digit> o`，或 `Ctrl+M m s s`、`Ctrl+M m s <digit> Enter`、`Ctrl+M m s <digit><digit>` | 交换两块屏的整套布局：`mm` 快速交换（配置了 `quick_swap` 用它，否则当前物理屏 0/1）、两位数字直接交换、数字+Enter 与默认屏交换、数字+o 设为粘性目标并在该屏打开 `prefix+o` 选择器；`s` 前缀（`s s`、`s 数字 Enter`、`s 数字 数字`）交换两块屏上所有可摆放窗口（不改布局，可见度阈值可在本页设置） |
 | [`swap_regions`](hotkeys/swap-regions-zh.md) | `e` | `Ctrl+M e` | 交换当前选中与上一个选中的 region；只有两个 region 时直接交换，空位也交换应用归属；支持配置布局和 `prefix+a/t` 临时布局，快照暂不支持 |
 
 「其他」分组（页面分类：「快捷键 → 动作快捷键 → 其他」）：
@@ -255,7 +255,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 - 设置窗口聚焦时按 `F1` 跳到帮助页；`/about`、`/oss` 两页和 prefix 捕获期间除外。
 - `show_desktop` 会先清空 `prefix+o` 临时打开层；`restore` 触发时也会先清空该层，即使随后恢复被跳过或拒绝。
-- `swap_displays` 对配置布局、快照和临时布局都可用；快照会按新的显示器归属重新提交。
+- `swap_displays` 对配置布局、快照和临时布局都可用；快照会按新的显示器归属重新提交。`s` 前缀是窗口级交换，不依赖当前布局/场景，也不产生快照。
 
 ### 2.6 高级设置
 
