@@ -240,7 +240,7 @@ Notes:
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
-| [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m`, `Ctrl+M m <digit><digit>`, `Ctrl+M m <digit> Enter`, or `Ctrl+M m <digit> o` | Swap the entire layout between two displays: `mm` quick swap (uses configured `quick_swap`, otherwise physical displays 0/1), two digits swap directly, digit+Enter swaps with the default display, digit+o sets a sticky target and opens the `prefix+o` picker on that display |
+| [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m`, `Ctrl+M m <digit><digit>`, `Ctrl+M m <digit> Enter`, `Ctrl+M m <digit> o`, or `Ctrl+M m s s`, `Ctrl+M m s <digit> Enter`, `Ctrl+M m s <digit><digit>` | Swap the entire layout between two displays: `mm` quick swap (uses configured `quick_swap`, otherwise physical displays 0/1), two digits swap directly, digit+Enter swaps with the default display, digit+o sets a sticky target and opens the `prefix+o` picker on that display; the `s` prefix (`s s`, `s <digit> Enter`, `s <digit><digit>`) swaps all swappable windows between two displays (layout untouched; the visibility threshold is configurable on this page) |
 | [`swap_regions`](hotkeys/swap-regions-en.md) | `e` | `Ctrl+M e` | Swap the current and previous selected regions; with exactly two regions, swap directly. Empty app associations also swap. Supports configured and `prefix+a/t` temporary layouts; snapshots are excluded. |
 
 "Other" group (page section: "Hotkeys → Action chords → Other"):
@@ -255,7 +255,7 @@ Notes:
 
 - With the Settings window focused, `F1` jumps to the Help page; except on `/about`, `/oss`, and during prefix capture.
 - `show_desktop` clears the `prefix+o` temporary open layer first; `restore` also clears it on trigger even if restoration is then skipped or rejected.
-- `swap_displays` works on configured layouts, snapshots, and temporary layouts; snapshots are resubmitted with the new display ownership.
+- `swap_displays` works on configured layouts, snapshots, and temporary layouts; snapshots are resubmitted with the new display ownership. The `s` prefix is a window-level swap; it does not depend on the current layout/scene and creates no snapshot.
 
 ### 2.6 Advanced settings
 
