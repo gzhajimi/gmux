@@ -10,9 +10,9 @@ Visit the site for install instructions, the full user guide, FAQ, and privacy p
 
 ## What is gmux?
 
-A declarative workspace switcher for Windows. Describe multi-monitor layouts in a TOML file; press `Ctrl+M` + a key to snap to any scene in 0.3 s. Apps already running are *moved* — not closed, not relaunched.
+A scene-based window manager for Windows and macOS — the next level of window management. Press `Ctrl+M` + a key: windows snap into place, missing apps fill in, and running apps are reused as-is.
 
-声明式工作场景切换器（Windows）。把多显示器布局写成 TOML，按 `Ctrl+M` + 一个键 0.3 秒切到任意场景；已开着的应用**直接复用**，不关、不重启。
+场景式窗口管理器（Windows 和 macOS）—— 窗口管理器的进阶版。按 `Ctrl+M` + 一个键：窗口自动归位、应用自动补位，已在运行的应用直接复用。
 
 The product itself, install channels, and full configuration reference live on the site linked above.
 

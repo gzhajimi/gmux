@@ -1,19 +1,19 @@
 ---
-title: gmux — declarative workspace switcher
+title: gmux — scene-based window manager · the next level of window management
 ---
 
 [中文](zh.md) · English · [日本語](ja.md) · [GitHub](https://github.com/gzhajimi/gmux)
 
 # gmux
 
-**A declarative workspace switcher for Windows and macOS.**
-Describe your multi-monitor layouts in the settings UI. Press a hotkey. Snap.
+**A scene-based window manager for Windows and macOS — the next level of window management.**
+Instead of placing windows one by one, press one key and the whole scene sets itself up: windows snap into place, missing apps fill in, and running apps are reused as-is.
 
 ## How it works
 
-1. **Describe** your layouts in gmux's settings UI — monitors, apps, regions. All graphical, no config file to hand-edit.
+1. **Set up a scene** in gmux's settings UI — monitors, layout, apps, regions. All graphical, no config file to hand-edit.
 2. **Press `Ctrl+M` + a key** — your chord (`1`, `2`, `q`, …).
-3. **Windows snap into place** — already-open apps are *moved*, not relaunched.
+3. **The whole scene lands** — windows snap into place and missing apps fill in; already-open apps are *reused* (moved), not relaunched.
 
 ## Get gmux
 
@@ -37,7 +37,7 @@ A few clicks in the settings UI configure a binding that fills your main display
 
 `Ctrl+M` then `1` → Notepad fills your main monitor. Press it again → the same window is moved, not relaunched.
 
-**Your config is portable.** Everything you set up in the UI is saved as a declarative TOML file. You never have to write it by hand, but it's plain text — back it up, sync it across machines with git / Dropbox / OneDrive, and reuse it on a new PC:
+**Your config is portable.** Everything you set up in the UI is saved as a plain-text TOML file. You never have to write it by hand, but it's plain text — back it up, sync it across machines with git / Dropbox / OneDrive, and reuse it on a new PC:
 
 ```toml
 [bindings.1]
@@ -50,14 +50,18 @@ regions = [{ on = "main", slot = "maximize", app = "notepad" }]
 
 ## Why gmux
 
-- **Graphical setup** — monitors, layouts, apps, and hotkeys are all configured in the settings UI; no config file to hand-write.
-- **Declarative** — describe the destination, not the steps.
-- **Non-destructive** — running apps move, they don't relaunch.
-- **Prefix-key** — leaves the global hotkey namespace untouched.
-- **Lightweight** — < 10 MB installer, < 50 MB idle RAM.
-- **100% local** — no cloud, no account, no subscription, no telemetry.
+**The next level of window management.** A regular window manager asks you to place windows one by one; gmux sets up the whole scene with one key: windows snap into place and missing apps fill in.
 
-gmux is **not** a tiling WM (yabai / komorebi), **not** snap zones (MaxTo), **not** a workflow recorder (Keyboard Maestro). It does one thing: make scene switches the lowest-friction action in your day.
+- **One key, the whole scene** — instead of placing windows one by one, press one key and every window snaps into place while missing apps fill in.
+- **Switching doesn't close your apps** — running apps are reused as-is, missing apps launch automatically, and windows outside the scene stay put; closing a window is a separate, explicit action.
+- **Multi-monitor aware** — the same scene matches its layout to the display setup you're on.
+
+And the small things that make it easy to live with:
+
+- **Graphical setup** — pick monitors, layouts, apps, and hotkeys in the settings UI; no config file to hand-edit.
+- **Prefix key** — `Ctrl+M` + one key keeps the rest of the keyboard shortcuts free.
+- **Portable config** — saved as plain-text TOML you can back up and sync across machines.
+- **No account, no telemetry, no cloud sync** — no gmux account needed (Store purchases and trials are handled by your Microsoft account).
 
 ## Free vs Premium
 
