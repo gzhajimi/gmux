@@ -37,17 +37,20 @@ When there are no candidates (n = 0) nothing happens; when n > 0 the OSD always 
 | Candidates | Layout options |
 |---|---|
 | 1 | Full screen (fill the work area) |
-| 2–4 | Auto grid / Columns / Rows, identical rect sequences merged (e.g. on 16:9, n=2, 3 shows "Auto grid" and "Rows"; n=4 shows "2×2", "4 columns", "4 rows") |
+| 2–4 | Picked from the preset table for the display's aspect ratio (each ratio has its own preset set for n=2, 3 and 4) |
 | ≥ 5 | Auto grid |
 
-> Options for n=2–4 are placeholders for now; later they will be customized by the display's aspect ratio.
+For n=2–4 the options come from a preset layout table keyed by the display's aspect ratio: 9 default ratios are built in — 5:4, 4:3, 3:2, 16:10, 16:9, 21:9, 32:9, 12:5 and 43:18. When the display's ratio is not a match, the closest ratio is used as a fallback. Portrait displays are looked up by their landscape-normalized ratio and the layout is transposed (card names follow the transposed layout).
 
-The OSD is centered on the current display; each option shows its name and a wireframe of the layout scaled to the work area; the current option is highlighted.
+Options are sorted by "Recently used" by default (within a ratio + candidate-count group, layouts you picked move to the front, and the history is persisted); press `Tab` to switch to "Original order" (the generated table order) and press again to switch back. Toggling the sort keeps the highlight on the previously highlighted layout (or the first item if it is not in the new order).
+
+The OSD is centered on the current display; the header shows the option count and current sort (plus `current / total` while scrolling); each option shows its name and a wireframe of the layout scaled to the work area; the current option is highlighted.
 
 | Key | Action |
 |---|---|
-| `h` / `l` | Move the highlight between options (clamped at the ends) |
-| `j` / `k` | No-op on the single-row cards |
+| `h` / `l` | Move the highlight left / right (clamped at row ends) |
+| `j` / `k` | Move the highlight up / down (multi-row grid / scrolling) |
+| `Tab` | Toggle the sort between "Recently used" and "Original order" |
 | `Enter` | Apply the highlighted option |
 | `Esc` | Cancel (about 10 s of inactivity also cancels) |
 | Any other key (including digits) | Ignored and swallowed; no selection, not forwarded to the foreground app |
