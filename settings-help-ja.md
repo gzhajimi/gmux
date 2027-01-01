@@ -221,7 +221,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 | アクション名 | デフォルトキー | 完全シーケンス | 役割 |
 |---|---|---|---|
 | [`show_regions`](hotkeys/show-regions-ja.md) | `q` | `Ctrl+M q <digit>`、`Ctrl+M q q <digits> Enter`、または `Ctrl+M q <アクションキー> <digit>` | 画面上にすべての region 番号を描画。数字でプレビュー/確定、`q` で複数桁モード、アクションキーは入力を終了してその領域アクションを即時実行 |
-| [`cycle_region`](hotkeys/cycle-region-ja.md) | `f` | `Ctrl+M f` | 選択中の region（または region 0）で、現在の app の次のウィンドウを順次表示。セッション時間窓 `cycle_timeout_ms` は既定 3000 ms |
+| [`cycle_region`](hotkeys/cycle-region-ja.md) | `f` | `Ctrl+M f` | 選択中の region（または region 0）で、現在の app のウィンドウを選択：既定ではサムネイルのグリッドを表示（`cycle_region_mode = grid`）し、hjkl で選んで Enter で配置。順次ローテーション（`sequential`）に切り替えられる（その場合のセッション時間窓 `cycle_timeout_ms` は既定 3000 ms） |
 | [`fullscreen`](hotkeys/fullscreen-ja.md) | `z` | `Ctrl+M z` | 選択中の region を一時フルスクリーン。もう一度押すと復元（同一バインディング+バリアント内の同ディスプレイ単一フルスクリーン） |
 | [`focus_region`](hotkeys/focus-region-ja.md) | `g` | `Ctrl+M g` | 選択中の region のウィンドウを復元（最小化解除/最大化解除/ネイティブフルスクリーン終了）し、アクティブ化してカーソルをタイトルバーへ移動。ウィンドウを region 矩形へ移動はしない。成功時は `prefix+t` の最近ウィンドウにも記録 |
 | [`split_region`](hotkeys/split-region-ja.md) | `c` | `Ctrl+M c` 後にアプリピッカーが表示 | 選択中の region（または既定ターゲット）をアプリで分割または置換。既定モードは `split_default_mode`（既定 split、選択中は Tab で一時切替）。領域が小さすぎる場合は replace を強制 |
@@ -232,6 +232,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 補足:
 
 - スナップショットシーンでは `show_regions`、`cycle_region`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region` は効果ありません。`prefix+o` の一時レイヤーは `x` / `d` で扱えます。
+- `cycle_region` 行に「ウィンドウ選択モード」ドロップダウン（`[hotkey] cycle_region_mode`、既定 `grid`、「グリッド (grid)」/「順次 (sequential)」）があり、`cycle_timeout_ms` の入力欄は順次モードのときだけ表示されます。両モードは同じ候補ウィンドウ絞り込みと MRU 順を共有します。グリッドパネルの自動クローズ時間は `prefix+w` と `layout_list_timeout_ms` を共有します。
 - 周期的な回収は `region_cleanup_interval_ms`（既定 1000 ms）で駆動されます：ウィンドウが死亡した region は必ず回収、split 子のウィンドウが最小化され同根サブツリーに通常ウィンドウが残る場合は統合回収、単独のトップレベル region 全体の最小化では回収されません。
 
 ### 2.5 ディスプレイとその他のアクション
@@ -259,15 +260,16 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 ### 2.6 高度な設定
 
-「ホットキー → 高度な設定」は既定で折りたたまれており、タイムアウト、起動並列数上限、以下の挙動オプションを含みます:
+「ホットキー → 高度な設定」は既定で折りたたまれており、タイムアウト、起動並列数上限、以下の挙動オプションを含みます（`cycle_region_mode` ドロップダウンと `cycle_timeout_ms` の入力欄は「領域操作」の `cycle_region` 行内にあり、ここにも併記します）:
 
 | 設定項目 | デフォルト値 | 役割 |
 |---|---|---|
-| ウィンドウ循環タイムアウト（`cycle_timeout_ms`） | 3000 ms | `prefix+f` が同一領域でウィンドウを循環するセッション時間窓（設定ページの下限 500 ms）。next/prev には使われない |
-| レイアウトリスト OSD の表示時間（`layout_list_timeout_ms`） | 30000 ms | `prefix+w` レイアウト一覧と `prefix+a` アプリ一覧 OSD の最大表示時間。設定ページ下限 2000 ms、実行時下限 500 ms、macOS 上限 10000 ms |
+| ウィンドウ循環タイムアウト（`cycle_timeout_ms`） | 3000 ms | 順次モードのみ: `prefix+f` が同一領域でウィンドウを循環するセッション時間窓（設定ページの下限 500 ms）。入力欄はウィンドウ選択モードが `sequential` のときだけ `cycle_region` 行内に表示される。next/prev には使われない |
+| レイアウトリスト OSD の表示時間（`layout_list_timeout_ms`） | 30000 ms | `prefix+w` レイアウト一覧、`prefix+a` アプリ一覧、`prefix+f` グリッド選択 OSD の最大表示時間。設定ページ下限 2000 ms、実行時下限 500 ms、macOS 上限 10000 ms |
 | コマンドキー後の入力タイムアウト（`input_timeout_ms`） | 3000 ms | `prefix+q` 領域選択と `prefix+m` ディスプレイ交換のキータイムアウト。領域選択ではキーごとにリセット、交換段階では 1 桁目の数字以降はリセットしない。下限 500 ms、macOS 上限 10000 ms（Windows は上限なし）。旧エイリアス `region_input_timeout_ms` も読み込み可能 |
 | 領域クリーンアップ検出間隔（`region_cleanup_interval_ms`） | 1000 ms | 失効した region を周期的に検出・回収する間隔（死亡ウィンドウは必ず回収、split 子が最小化され兄弟が通常の場合は統合回収）。設定ページ下限 200 ms |
 | 起動並列数の上限（`max_parallel_launches`） | 0（自動） | 1 回のバインディング発動時に同時にコールドスタートするアプリ数。0 = CPU により自動計算、1–32 = 固定値 |
+| ウィンドウ選択モード（`cycle_region_mode`） | `grid` | `prefix+f`（`prefix+q` のワンショット経路を含む）のウィンドウ選択方式: `grid` はサムネイルのグリッドを表示、`sequential` は押すたびに次の候補へ切り替え。ドロップダウンは「領域操作」の `cycle_region` 行内。この 2 つの値のみ受け付ける |
 | 開くサイズ(配置先ディスプレイ)（`open_window_percent`） | 75% | `prefix+o` の新規ウィンドウが配置先ディスプレイ作業領域に占める割合（50–100、100 = 全面） |
 | アプリピッカーの既定モード（`split_default_mode`） | `split` | `prefix+c` アプリピッカーの既定モード：`split` は領域を分割 / `replace` はその場で置換。選択中は Tab で一時切替可能。領域が小さすぎて分割できない場合は `replace` を強制 |
 
@@ -281,7 +283,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 ### 2.8 ワンクリックでデフォルトに戻す
 
-「ホットキー」ページ右上の「デフォルトに戻す」ボタンは、prefix、5 つのタイムアウト項目（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）、および 20 個のアクション chord すべてを初回起動時のデフォルト値にリセットします（廃止された `region_input_timeout_ms` も削除されます）。サイレントヒントのスイッチ、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` などの他の設定は変更されません。デフォルト値が既存のバインディングとキー競合する場合、リセットは拒否され競合一覧が表示されるので、先に手動でキーを変更してください。
+「ホットキー」ページ右上の「デフォルトに戻す」ボタンは、prefix、5 つのタイムアウト項目（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）、および 20 個のアクション chord すべてを初回起動時のデフォルト値にリセットします（廃止された `region_input_timeout_ms` も削除されます）。サイレントヒントのスイッチ、`cycle_region_mode`、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` などの他の設定は変更されません。デフォルト値が既存のバインディングとキー競合する場合、リセットは拒否され競合一覧が表示されるので、先に手動でキーを変更してください。
 
 ---
 

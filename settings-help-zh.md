@@ -221,7 +221,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
 | [`show_regions`](hotkeys/show-regions-zh.md) | `q` | `Ctrl+M q <digit>`、`Ctrl+M q q <digits> Enter`，或 `Ctrl+M q <动作键> <digit>` | 画面上画出所有 region 编号；按数字预览/提交选区，`q` 进入多位模式，动作键可终止输入并立即对该区执行对应区域动作 |
-| [`cycle_region`](hotkeys/cycle-region-zh.md) | `f` | `Ctrl+M f` | 在已选 region（或 region 0）里，把当前 app 的下一个窗口轮换上来；会话时间窗 `cycle_timeout_ms` 默认 3000 ms |
+| [`cycle_region`](hotkeys/cycle-region-zh.md) | `f` | `Ctrl+M f` | 在已选 region（或 region 0）里选择当前 app 的窗口：默认弹出缩略图网格（`cycle_region_mode = grid`），hjkl 选择、Enter 摆放；可切回顺序轮换（`sequential`），顺序模式会话时间窗 `cycle_timeout_ms` 默认 3000 ms |
 | [`fullscreen`](hotkeys/fullscreen-zh.md) | `z` | `Ctrl+M z` | 已选 region 临时全屏；再按一次还原（同一绑定+预案内同屏单全屏） |
 | [`focus_region`](hotkeys/focus-region-zh.md) | `g` | `Ctrl+M g` | 把已选 region 的窗口恢复（取消最小化/还原最大化/退出原生全屏）、激活并把鼠标移到标题栏；不把窗口摆到 region 矩形；成功后同时计入 `prefix+t` 的最近窗口 |
 | [`split_region`](hotkeys/split-region-zh.md) | `c` | `Ctrl+M c` 然后弹应用选择器 | 在已选 region（或默认目标）内切分或替换应用；默认模式由 `split_default_mode` 决定（默认 split，选择时按 Tab 临时切换）；区域太小无法切分时强制 replace |
@@ -232,6 +232,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 补充要点：
 
 - 快照场景下 `show_regions`、`cycle_region`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region` 不生效；`prefix+o` 的临时打开层仍可用 `x` / `d` 处理。
+- `cycle_region` 行有「窗口选择模式」下拉（`[hotkey] cycle_region_mode`，默认 `grid`；「网格 (grid)」/「顺序 (sequential)」），`cycle_timeout_ms` 输入框只在顺序模式下显示。两种模式共用同一套候选窗口筛选与 MRU 排序；网格面板的自动关闭时间与 `prefix+w` 共用 `layout_list_timeout_ms`。
 - 周期回收由 `region_cleanup_interval_ms`（默认 1000 ms）驱动：窗口已关闭的 region 总是回收；split 子区窗口最小化且同根子树仍有正常窗口时合并回收；单独顶层的整屏最小化不会触发回收。
 
 ### 2.5 显示器与其他动作
@@ -259,15 +260,16 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 ### 2.6 高级设置
 
-「快捷键 → 高级」默认折叠，包含超时、启动并发上限以及以下行为选项：
+「快捷键 → 高级」默认折叠，包含超时、启动并发上限以及以下行为选项（`cycle_region_mode` 下拉和 `cycle_timeout_ms` 输入框位于「区域操作」的 `cycle_region` 行内，一并列在下面）：
 
 | 设置项 | 默认值 | 作用 |
 |---|---|---|
-| 窗口循环超时（`cycle_timeout_ms`） | 3000 ms | `prefix+f` 在同一区域轮换窗口的会话时间窗（设置页下限 500 ms）；不用于 next/prev |
-| LAYOUT LIST OSD 上限（`layout_list_timeout_ms`） | 30000 ms | `prefix+w` 布局列表与 `prefix+a` 应用列表 OSD 的最长显示时间；设置页下限 2000 ms，运行时下限 500 ms，macOS 上限 10000 ms |
+| 窗口循环超时（`cycle_timeout_ms`） | 3000 ms | 仅顺序模式：`prefix+f` 在同一区域轮换窗口的会话时间窗（设置页下限 500 ms）；输入框只在窗口选择模式为 `sequential` 时显示在 `cycle_region` 行内；不用于 next/prev |
+| LAYOUT LIST OSD 上限（`layout_list_timeout_ms`） | 30000 ms | `prefix+w` 布局列表、`prefix+a` 应用列表与 `prefix+f` 网格选择 OSD 的最长显示时间；设置页下限 2000 ms，运行时下限 500 ms，macOS 上限 10000 ms |
 | 命令键后输入超时（`input_timeout_ms`） | 3000 ms | `prefix+q` 选区与 `prefix+m` 交换显示器的按键超时；选区阶段每键重置，交换阶段按下第一位数字后不再重置；下限 500 ms，macOS 上限 10000 ms（Windows 无上限）；旧别名 `region_input_timeout_ms` 仍可读 |
 | 区域清理探测间隔（`region_cleanup_interval_ms`） | 1000 ms | 周期探测并回收失效 region 的间隔（窗口关闭总是回收；split 子区最小化且兄弟正常时合并）；设置页下限 200 ms |
 | 启动并发上限（`max_parallel_launches`） | 0（自动） | 一次绑定触发时同时冷启动多少个应用；0 = 按 CPU 自动计算，1–32 = 固定值 |
+| 窗口选择模式（`cycle_region_mode`） | `grid` | `prefix+f`（含 `prefix+q` 一步到位路径）的窗口选择方式：`grid` 弹出缩略图网格 / `sequential` 每次切换到下一个候选窗口；下拉在「区域操作」的 `cycle_region` 行内；只接受这两个值 |
 | 打开大小(落点显示器)（`open_window_percent`） | 75% | `prefix+o` 新窗口占落点显示器工作区的百分比（50–100，100 = 铺满） |
 | 应用选择默认模式（`split_default_mode`） | `split` | `prefix+c` 应用选择浮层的默认模式：`split` 切分 / `replace` 原地替换；选择时按 Tab 可临时切换；目标区域太小无法切分时强制 `replace` |
 
@@ -281,7 +283,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 ### 2.8 一键恢复默认
 
-「快捷键」页右上的「恢复默认」按钮会把 prefix、5 个超时字段（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）以及全部 20 个动作 chord 重置回首次启动的默认值（会移除已废弃的 `region_input_timeout_ms`）。静默提示开关、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` 等其它设置保持不变。如果默认值会和你已有的某条绑定撞键，恢复会被拒绝并列出冲突，让你先手动改键。
+「快捷键」页右上的「恢复默认」按钮会把 prefix、5 个超时字段（`timeout_ms`、`cycle_timeout_ms`、`layout_list_timeout_ms`、`input_timeout_ms`、`region_cleanup_interval_ms`）以及全部 20 个动作 chord 重置回首次启动的默认值（会移除已废弃的 `region_input_timeout_ms`）。静默提示开关、`cycle_region_mode`、`open_window_percent`、`split_default_mode`、`picker_timeout_ms` 等其它设置保持不变。如果默认值会和你已有的某条绑定撞键，恢复会被拒绝并列出冲突，让你先手动改键。
 
 ---
 

@@ -221,7 +221,7 @@ A selected region is not a hard prerequisite for every action: `prefix+g` requir
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
 | [`show_regions`](hotkeys/show-regions-en.md) | `q` | `Ctrl+M q <digit>`, `Ctrl+M q q <digits> Enter`, or `Ctrl+M q <action key> <digit>` | Paint every region's number on screen; digits preview/commit selection, `q` enters multi-digit mode, an action key terminates input and runs that region action immediately on that region |
-| [`cycle_region`](hotkeys/cycle-region-en.md) | `f` | `Ctrl+M f` | In the selected region (or region 0), rotate the next window of the current app into place; session window `cycle_timeout_ms` defaults to 3000 ms |
+| [`cycle_region`](hotkeys/cycle-region-en.md) | `f` | `Ctrl+M f` | In the selected region (or region 0), pick a window of the current app: by default a thumbnail grid pops up (`cycle_region_mode = grid`), hjkl selection and Enter to place; it can switch back to sequential rotation (`sequential`), whose session window `cycle_timeout_ms` defaults to 3000 ms |
 | [`fullscreen`](hotkeys/fullscreen-en.md) | `z` | `Ctrl+M z` | Temporarily fullscreen the selected region; press again to restore (one fullscreen per display within the same binding + variant) |
 | [`focus_region`](hotkeys/focus-region-en.md) | `g` | `Ctrl+M g` | Restore the selected region's window (unminimize / unmaximize / exit native fullscreen), activate it, and move the cursor to the title bar; does not move the window into the region rectangle; success also records it for `prefix+t` recents |
 | [`split_region`](hotkeys/split-region-en.md) | `c` | `Ctrl+M c` then app picker | Split or replace the selected region (or default target) with an app; default mode comes from `split_default_mode` (default split, Tab toggles temporarily); a too-small region forces replace |
@@ -232,6 +232,7 @@ A selected region is not a hard prerequisite for every action: `prefix+g` requir
 Notes:
 
 - On a snapshot scene, `show_regions`, `cycle_region`, `fullscreen`, `focus_region`, `split_region`, `close_window`, and `collapse_region` have no effect; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
+- The `cycle_region` row has a "Window picker mode" dropdown (`[hotkey] cycle_region_mode`, default `grid`; "Grid" / "Sequential"); the `cycle_timeout_ms` field only appears in sequential mode. Both modes share the same candidate filtering and MRU ordering; the grid panel's auto-close time shares `layout_list_timeout_ms` with `prefix+w`.
 - Periodic reclamation is driven by `region_cleanup_interval_ms` (default 1000 ms): regions whose windows are dead are always reclaimed; a minimized split child is merged when its root subtree still has a normal window; minimizing an entire lone top-level region does not trigger reclamation.
 
 ### 2.5 Display and other actions
@@ -259,15 +260,16 @@ Notes:
 
 ### 2.6 Advanced settings
 
-"Hotkeys → Advanced" is collapsed by default and holds timeouts, the launch concurrency cap, and the following behaviour options:
+"Hotkeys → Advanced" is collapsed by default and holds timeouts, the launch concurrency cap, and the following behaviour options (the `cycle_region_mode` dropdown and the `cycle_timeout_ms` field live in the `cycle_region` row under Region operations and are listed here too):
 
 | Setting | Default | Effect |
 |---|---|---|
-| Window cycle timeout (`cycle_timeout_ms`) | 3000 ms | Session window for `prefix+f` to cycle windows in the same region (settings floor 500 ms); not used by next/prev |
-| LAYOUT LIST OSD duration (`layout_list_timeout_ms`) | 30000 ms | Max display time for the `prefix+w` layout list and `prefix+a` app list OSDs; settings floor 2000 ms, runtime floor 500 ms, macOS cap 10000 ms |
+| Window cycle timeout (`cycle_timeout_ms`) | 3000 ms | Sequential mode only: session window for `prefix+f` to cycle windows in the same region (settings floor 500 ms); the field appears in the `cycle_region` row only when the window picker mode is `sequential`; not used by next/prev |
+| LAYOUT LIST OSD duration (`layout_list_timeout_ms`) | 30000 ms | Max display time for the `prefix+w` layout list, `prefix+a` app list, and `prefix+f` grid picker OSDs; settings floor 2000 ms, runtime floor 500 ms, macOS cap 10000 ms |
 | Post-command input timeout (`input_timeout_ms`) | 3000 ms | Key timeout for `prefix+q` region selection and `prefix+m` display swap; resets on each key during region selection, but not after the first digit in the swap stage; floor 500 ms, macOS cap 10000 ms (no cap on Windows); legacy alias `region_input_timeout_ms` is still read |
 | Region cleanup probe interval (`region_cleanup_interval_ms`) | 1000 ms | Interval for periodically probing and reclaiming stale regions (dead windows are always reclaimed; minimized split children merge when a sibling is normal); settings floor 200 ms |
 | Launch concurrency limit (`max_parallel_launches`) | 0 (auto) | How many apps to cold-start in parallel for one binding trigger; 0 = auto-compute by CPU, 1–32 = fixed |
+| Window picker mode (`cycle_region_mode`) | `grid` | How `prefix+f` (including the `prefix+q` one-shot path) picks a window: `grid` pops up a thumbnail grid / `sequential` rotates to the next candidate on each press; the dropdown is in the `cycle_region` row under Region operations; only these two values are accepted |
 | Open size (target display) (`open_window_percent`) | 75% | Size of the `prefix+o` window as a percentage of the target display's work area (50–100; 100 = fill) |
 | App picker default mode (`split_default_mode`) | `split` | Default mode of the `prefix+c` app picker: `split` divides the region / `replace` swaps the window in place; Tab toggles temporarily while picking; a region too small to split forces `replace` |
 
@@ -281,7 +283,7 @@ Not every failure is controlled by this switch: Accessibility permission revoked
 
 ### 2.8 One-click reset to defaults
 
-The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, the 5 timeout fields (`timeout_ms`, `cycle_timeout_ms`, `layout_list_timeout_ms`, `input_timeout_ms`, `region_cleanup_interval_ms`), and all 20 action chords back to their first-launch defaults (it also removes the deprecated `region_input_timeout_ms`). Other settings such as the silent-hint toggle, `open_window_percent`, `split_default_mode`, and `picker_timeout_ms` are left unchanged. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
+The "Reset to defaults" button at the top right of the Hotkeys page resets prefix, the 5 timeout fields (`timeout_ms`, `cycle_timeout_ms`, `layout_list_timeout_ms`, `input_timeout_ms`, `region_cleanup_interval_ms`), and all 20 action chords back to their first-launch defaults (it also removes the deprecated `region_input_timeout_ms`). Other settings such as the silent-hint toggle, `cycle_region_mode`, `open_window_percent`, `split_default_mode`, and `picker_timeout_ms` are left unchanged. If a default would collide with an existing binding key, the reset is refused with the conflicts listed so you can re-key manually first.
 
 ---
 
