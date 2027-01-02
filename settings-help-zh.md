@@ -198,7 +198,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 |---|---|---|---|
 | [`next_layout`](hotkeys/next-layout-zh.md) | `n` | `Ctrl+M n` | 按原始顺序在可用配置布局与内存快照之间向后循环；每前进一步都要重新按完整 `prefix+n` |
 | [`prev_layout`](hotkeys/prev-layout-zh.md) | `p` | `Ctrl+M p` | 在同一序列中向前循环；每前进一步都要重新按完整 `prefix+p` |
-| [`last_layout`](hotkeys/last-layout-zh.md) | `l` | `Ctrl+M l` | 在最近两个成功记录的配置布局或快照之间切换；临时平铺布局不写入历史 |
+| [`last_layout`](hotkeys/last-layout-zh.md) | `l` | `Ctrl+M l` | 在最近两个成功记录的配置布局、快照或临时平铺场景之间切换（临时场景可与进入前的场景往返） |
 | [`list_layouts`](hotkeys/list-layouts-zh.md) | `w` | `Ctrl+M w` | 列出配置布局与快照；hjkl 选择、Tab 切换最近/原始排序、Space 切换详情、`/` 搜索（支持拼音）、x 删除快照、Enter 确认 |
 | [`list_apps`](hotkeys/list-apps-zh.md) | `a` | `Ctrl+M a` | 按应用聚合窗口（OSD）；Enter 平铺该应用的全部窗口；x 关闭窗口、d 最小化窗口（卡片移除、OSD 保持打开）；`/` 搜索 |
 | [`tile_recent`](hotkeys/tile-recent-zh.md) | `t` | `Ctrl+M t` | 按最近使用顺序把最近 N 个窗口平铺到各显示器；1 秒内可按数字 1–9（0 = 10）、Enter 用默认值或 Esc 取消 |
@@ -231,7 +231,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 补充要点：
 
-- 快照场景下 `show_regions`、`cycle_region`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region` 不生效；`prefix+o` 的临时打开层仍可用 `x` / `d` 处理。
+- 快照场景有 live layout（现场）时，`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` 和普通布局一样可用（调整留在内存现场，`prefix+r` 按快照存档重置）；`cycle_region` 在快照场景仍不生效；`prefix+o` 的临时打开层仍可用 `x` / `d` 处理。
 - `cycle_region` 行有「窗口选择模式」下拉（`[hotkey] cycle_region_mode`，默认 `grid`；「网格 (grid)」/「顺序 (sequential)」），`cycle_timeout_ms` 输入框只在顺序模式下显示。两种模式共用同一套候选窗口筛选与 MRU 排序；网格面板的自动关闭时间与 `prefix+w` 共用 `layout_list_timeout_ms`。
 - 周期回收由 `region_cleanup_interval_ms`（默认 1000 ms）驱动：窗口已关闭的 region 总是回收；split 子区窗口最小化且同根子树仍有正常窗口时合并回收；单独顶层的整屏最小化不会触发回收。
 
@@ -242,21 +242,21 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-zh.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter`、`Ctrl+M m <digit> o`，或 `Ctrl+M m s s`、`Ctrl+M m s <digit> Enter`、`Ctrl+M m s <digit><digit>` | 交换两块屏的整套布局：`mm` 快速交换（配置了 `quick_swap` 用它，否则当前物理屏 0/1）、两位数字直接交换、数字+Enter 与默认屏交换、数字+o 设为粘性目标并在该屏打开 `prefix+o` 选择器；`s` 前缀（`s s`、`s 数字 Enter`、`s 数字 数字`）交换两块屏上所有可摆放窗口（不改布局，可见度阈值可在本页设置） |
-| [`swap_regions`](hotkeys/swap-regions-zh.md) | `e` | `Ctrl+M e` | 交换当前选中与上一个选中的 region；只有两个 region 时直接交换，空位也交换应用归属；支持配置布局和 `prefix+a/t` 临时布局，快照暂不支持 |
+| [`swap_regions`](hotkeys/swap-regions-zh.md) | `e` | `Ctrl+M e` | 交换当前选中与上一个选中的 region；只有两个 region 时直接交换，空位也交换应用归属；支持配置布局、`prefix+a/t` 临时布局和快照场景（快照交换现场占用者、z 留原 region、不改写快照存档） |
 
 「其他」分组（页面分类：「快捷键 → 动作快捷键 → 其他」）：
 
 | 动作名 | 默认键 | 完整序列 | 作用 |
 |---|---|---|---|
 | [`show_desktop`](hotkeys/show-desktop-zh.md) | `space` | `Ctrl+M Space` | 系统级显示桌面 / 还原：Windows 走 Shell COM `ToggleDesktop`；macOS 先让所有显示器返回主桌面（失败则中止且不发送 F11），再合成 F11（需要辅助功能权限） |
-| [`restore`](hotkeys/restore-zh.md) | `r` | `Ctrl+M r` | 重新执行当前配置布局或快照；清当前场景选区、配置布局的临时全屏与 live split、全局循环会话；对 `prefix+a` / `prefix+t` 的临时布局跳过 |
+| [`restore`](hotkeys/restore-zh.md) | `r` | `Ctrl+M r` | 重新执行当前配置布局或快照；清当前场景选区、当前绑定的临时全屏与 live layout（配置布局与快照场景；快照场景重置现场并按存档重新匹配）、全局循环会话；对 `prefix+a` / `prefix+t` 的临时布局跳过 |
 | [`open_help`](hotkeys/open-help-zh.md) | `?` | `Ctrl+M ?` | 打开设置窗口的「帮助」页（已打开则聚焦并跳页）；`?` 在引擎里归一化为 `/`，无需按 Shift |
 
 补充要点：
 
 - 设置窗口聚焦时按 `F1` 跳到帮助页；`/about`、`/oss` 两页和 prefix 捕获期间除外。
 - `show_desktop` 会先清空 `prefix+o` 临时打开层；`restore` 触发时也会先清空该层，即使随后恢复被跳过或拒绝。
-- `swap_displays` 对配置布局、快照和临时布局都可用；快照会按新的显示器归属重新提交。`s` 前缀是窗口级交换，不依赖当前布局/场景，也不产生快照。
+- `swap_displays` 对配置布局、快照和临时布局都可用；快照按新的显示器归属改写存档并作用于现场（现场 split/交换/空槽等调整保留）后重新提交。`s` 前缀是窗口级交换，不依赖当前布局/场景，也不产生快照。
 
 ### 2.6 高级设置
 
@@ -308,4 +308,4 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 %APPDATA%\gmux\config.toml
 ```
 
-直接编辑这份文件并触发 **托盘 → 重新加载配置** 也能生效；GUI 是「另一种入口」，不是必经路径。配置可以丢进 git / Dropbox 同步，但 `display_profiles` 里的 EDID 序列号是**特定机器的**，跨机器需要重新探测显示器或预先给两台机器对应的屏取一致的 `name`。
+直接编辑这份文件并触发 **托盘 → 重新加载配置** 也能生效；GUI 是「另一种入口」，不是必经路径。配置可以丢进 git / Dropbox 同步，但 `display_profiles` 里的 EDID 序列号是**特定机器的**，跨机器需要重新探测显示器或预先给两台机器对应的屏取一致的 `name`。

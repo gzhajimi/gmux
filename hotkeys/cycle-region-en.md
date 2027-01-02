@@ -10,7 +10,7 @@ title: prefix+f — Pick a region window
 
 `prefix+f` brings one of the selected region's current app's windows into that region. The default is **grid mode**: a thumbnail grid pops up for you to pick from; set **sequential mode** to keep the press-to-cycle "next window" behavior.
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** this action still has no effect on a snapshot scene (snapshot scenes do not support `cycle_region`; log only); other region actions work when the snapshot scene has a live layout, see [Save a snapshot](save-layout-en.md).
 
 > Default chord: `f` · Config key: `cycle_region` · Change in Settings → Hotkey → Region operations
 
@@ -136,7 +136,7 @@ Grid-mode `Enter` confirmation and sequential-mode switching share the same plac
 
 `prefix+f` uses selected_region as its target region; without a selection, region 0 is the default. Once you select region N via `prefix+q N`, subsequent `f / z / g / c / x` presses all act on region N — **you don't have to re-select each time**.
 
-Selection is remembered per binding (storing `(binding, variant, region_id)`): after switching to another binding, the original binding's selection is only hidden and can be restored when you switch back. Selection is not updated only by `q`: left-clicking a layout window silently selects its region (matching a visible leaf window; for the same window the lowest leaf id wins), split selects the child region holding the new window, and replace selects the replaced region. Submitting/switching to a snapshot does not erase the previous binding's selection memory (the snapshot scene simply cannot read it, and switching back restores it); deleting a snapshot clears the selection for that snapshot binding. Restore on an ordinary layout or snapshot clears the current scene's selection (restore is skipped in a temporary scene); config reload, tier recompile, and display topology re-detection clear all selections; dead-region cleanup clears the matching selection; discarding a temporary scene clears that temporary scene's own selection.
+Selection is remembered per binding (storing `(binding, variant, region_id)`): after switching to another binding, the original binding's selection is only hidden and can be restored when you switch back. Selection is not updated only by `q`: left-clicking a layout window silently selects its region (matching a visible leaf window; for the same window the lowest leaf id wins), split selects the child region holding the new window, and replace selects the replaced region. Switching to a snapshot scene only makes the previous layout's selection temporarily unreadable (it is restored when switching back), and a snapshot scene keeps its own selection under `#sN`; deleting a snapshot clears the selection for that snapshot binding. Restore on an ordinary layout or snapshot clears the current scene's selection (restore is skipped in a temporary scene); config reload, tier recompile, and display topology re-detection clear all selections; dead-region cleanup clears the matching selection; cleaning up a temporary scene (evicted from the history slots or on a reset) clears that temporary scene's own selection; leaving only suspends it and its selection is kept, restored when `prefix+l` returns to it.
 
 ---
 
@@ -146,7 +146,7 @@ Unless noted, the conditions below are the same for grid mode and sequential mod
 
 | Situation | Behavior |
 |---|---|
-| Current scene is a snapshot | Silent (snapshots have no editable regions) |
+| Current scene is a snapshot | Silent (snapshot scenes do not support `cycle_region`; log only) |
 | Current scene is a temporary tile scene (opened with `prefix+a` / `prefix+t`) | Silent skip; temporary scenes do not support `cycle_region` |
 | A macOS tile job is running | Silent skip (all region actions are gated) |
 | No layout currently available / current scene has no compiled binding | Silent |

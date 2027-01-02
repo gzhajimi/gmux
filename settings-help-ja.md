@@ -198,7 +198,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 |---|---|---|---|
 | [`next_layout`](hotkeys/next-layout-ja.md) | `n` | `Ctrl+M n` | 利用可能な設定レイアウトとメモリ内スナップショットを元の順序で次へ循環。1 ステップごとに完全な `prefix+n` が必要 |
 | [`prev_layout`](hotkeys/prev-layout-ja.md) | `p` | `Ctrl+M p` | 同じ並びを前へ循環。1 ステップごとに完全な `prefix+p` が必要 |
-| [`last_layout`](hotkeys/last-layout-ja.md) | `l` | `Ctrl+M l` | 正常に記録された直近 2 つの設定レイアウトまたはスナップショットを行き来する。一時タイルレイアウトは履歴に記録されない |
+| [`last_layout`](hotkeys/last-layout-ja.md) | `l` | `Ctrl+M l` | 正常に記録された直近 2 つの設定レイアウト・スナップショット・一時タイルシーンを行き来する（一時シーンは直前のシーンと往復できる） |
 | [`list_layouts`](hotkeys/list-layouts-ja.md) | `w` | `Ctrl+M w` | 設定レイアウトとスナップショットを一覧表示。hjkl 選択、Tab で最近/元の順序切替、Space で詳細切替、`/` 検索（拼音対応）、x でスナップショット削除、Enter で確定 |
 | [`list_apps`](hotkeys/list-apps-ja.md) | `a` | `Ctrl+M a` | アプリ別にウィンドウを集約（OSD）。Enter でそのアプリの全ウィンドウをタイル表示、x で閉じる・d で最小化（カードは削除、OSD は開いたまま）、`/` 検索 |
 | [`tile_recent`](hotkeys/tile-recent-ja.md) | `t` | `Ctrl+M t` | 最近使った順に N 個のウィンドウを各ディスプレイへタイル表示。1 秒以内に数字 1–9（0 = 10）、Enter で既定値、Esc でキャンセル |
@@ -231,7 +231,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 補足:
 
-- スナップショットシーンでは `show_regions`、`cycle_region`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region` は効果ありません。`prefix+o` の一時レイヤーは `x` / `d` で扱えます。
+- スナップショットシーンに live レイアウトがある場合、`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` は通常のレイアウトと同様に使えます（調整はメモリ内の live レイアウトに残り、`prefix+r` で保存済みスナップショットに戻ります）。`cycle_region` はスナップショットシーンでは引き続き効果ありません。`prefix+o` の一時レイヤーは `x` / `d` で扱えます。
 - `cycle_region` 行に「ウィンドウ選択モード」ドロップダウン（`[hotkey] cycle_region_mode`、既定 `grid`、「グリッド (grid)」/「順次 (sequential)」）があり、`cycle_timeout_ms` の入力欄は順次モードのときだけ表示されます。両モードは同じ候補ウィンドウ絞り込みと MRU 順を共有します。グリッドパネルの自動クローズ時間は `prefix+w` と `layout_list_timeout_ms` を共有します。
 - 周期的な回収は `region_cleanup_interval_ms`（既定 1000 ms）で駆動されます：ウィンドウが死亡した region は必ず回収、split 子のウィンドウが最小化され同根サブツリーに通常ウィンドウが残る場合は統合回収、単独のトップレベル region 全体の最小化では回収されません。
 
@@ -242,21 +242,21 @@ prefix を押した後にバインディング key を入力すると対応す�
 | アクション名 | デフォルトキー | 完全シーケンス | 役割 |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-ja.md) | `m` | `Ctrl+M m m`、`Ctrl+M m <digit><digit>`、`Ctrl+M m <digit> Enter`、`Ctrl+M m <digit> o`、または `Ctrl+M m s s`、`Ctrl+M m s <digit> Enter`、`Ctrl+M m s <digit><digit>` | 2 つのディスプレイ間でレイアウト全体を交換：`mm` クイック交換（`quick_swap` 設定時はそれを、未設定時は物理ディスプレイ 0/1）、2 桁の数字で直接交換、数字+Enter で既定ディスプレイと交換、数字+o でスティッキーターゲットを設定しそのディスプレイで `prefix+o` ピッカーを開く。`s` プレフィックス（`s s`、`s 数字 Enter`、`s 数字 数字`）は 2 ディスプレイ上の交換可能なウィンドウをすべて交換（レイアウトは変更せず、可視率しきい値はこのページで設定可能） |
-| [`swap_regions`](hotkeys/swap-regions-ja.md) | `e` | `Ctrl+M e` | 現在と直前に選択した領域を交換。領域が 2 つだけなら直接交換します。空のアプリ割り当ても交換します。設定レイアウトと `prefix+a/t` の一時レイアウトに対応し、スナップショットは対象外です。 |
+| [`swap_regions`](hotkeys/swap-regions-ja.md) | `e` | `Ctrl+M e` | 現在と直前に選択した領域を交換。領域が 2 つだけなら直接交換します。空のアプリ割り当ても交換します。設定レイアウト、`prefix+a/t` の一時レイアウト、スナップショットシーンに対応します（スナップショットは live レイアウトのウィンドウとアプリの割り当てを交換し、z は元の region に残し、保存済みスナップショットは書き換えません）。 |
 
 「その他」グループ（ページ分類: 「ホットキー → アクションコード → その他」）:
 
 | アクション名 | デフォルトキー | 完全シーケンス | 役割 |
 |---|---|---|---|
 | [`show_desktop`](hotkeys/show-desktop-ja.md) | `space` | `Ctrl+M Space` | システムレベルのデスクトップ表示 / 復元：Windows は Shell COM `ToggleDesktop`、macOS は全ディスプレイをホームデスクトップへ戻してから（失敗時は中止し F11 を送信しない）F11 を合成（アクセシビリティ権限が必要） |
-| [`restore`](hotkeys/restore-ja.md) | `r` | `Ctrl+M r` | 現在の設定レイアウトまたはスナップショットを再実行。現在シーンの選択、設定レイアウトの一時フルスクリーンと live split、グローバルな循環セッションをクリア。`prefix+a` / `prefix+t` の一時レイアウトではスキップ |
+| [`restore`](hotkeys/restore-ja.md) | `r` | `Ctrl+M r` | 現在の設定レイアウトまたはスナップショットを再実行。現在シーンの選択、現在のバインディングの一時フルスクリーンと live layout（設定レイアウトとスナップショットシーンの両方。スナップショットシーンは live レイアウトをリセットして保存済みスナップショットに再照合）、グローバルな循環セッションをクリア。`prefix+a` / `prefix+t` の一時レイアウトではスキップ |
 | [`open_help`](hotkeys/open-help-ja.md) | `?` | `Ctrl+M ?` | 設定ウィンドウの「ヘルプ」ページを開く（既に開いていればフォーカスして遷移）。`?` はエンジン内で `/` に正規化され、Shift 不要 |
 
 補足:
 
 - 設定ウィンドウがフォーカス中は `F1` でヘルプページへ移動します。ただし `/about`、`/oss` の 2 ページと prefix キャプチャ中は対象外です。
 - `show_desktop` は最初に `prefix+o` 一時レイヤーをクリアします。`restore` もトリガー時に同レイヤーをクリアし、その後で復元がスキップ/拒否されてもクリアは実行されます。
-- `swap_displays` は設定レイアウト、スナップショット、一時レイアウトすべてで利用できます。スナップショットは新しいディスプレイ所属で再送信されます。`s` プレフィックスはウィンドウレベルの交換で、現在のレイアウト/シーンに依存せず、スナップショットも作成しません。
+- `swap_displays` は設定レイアウト、スナップショット、一時レイアウトすべてで利用できます。スナップショットは新しいディスプレイ所属をスナップショットストアに書き換えて live レイアウトに反映し（live レイアウトの split・交換・空スロットなどの調整は保持）、再送信します。`s` プレフィックスはウィンドウレベルの交換で、現在のレイアウト/シーンに依存せず、スナップショットも作成しません。
 
 ### 2.6 高度な設定
 
@@ -308,4 +308,4 @@ prefix を押した後にバインディング key を入力すると対応す�
 %APPDATA%\gmux\config.toml
 ```
 
-このファイルを直接編集して **トレイ → 設定を再読み込み** をトリガーしても有効になります。GUI は「もう一つの入口」であり、必須経路ではありません。設定は git / Dropbox に放り込んで同期できますが、`display_profiles` 内の EDID シリアル番号は **特定マシン固有** なので、マシンを跨ぐ場合はディスプレイを再検出するか、両方のマシンで対応するモニターに事前に同じ `name` を付ける必要があります。
+このファイルを直接編集して **トレイ → 設定を再読み込み** をトリガーしても有効になります。GUI は「もう一つの入口」であり、必須経路ではありません。設定は git / Dropbox に放り込んで同期できますが、`display_profiles` 内の EDID シリアル番号は **特定マシン固有** なので、マシンを跨ぐ場合はディスプレイを再検出するか、両方のマシンで対応するモニターに事前に同じ `name` を付ける必要があります。

@@ -10,7 +10,7 @@ title: prefix+g — Focus region
 
 `prefix+g` jumps focus to the selected region's current window and also moves the mouse cursor onto that window's title bar. It does **not** place the window into the region's target rectangle, but before activating it restores the window state: it unminimizes the window; on Windows it also restores a maximized window to a normal window; on macOS it exits native fullscreen.
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+g` works like an ordinary layout — it activates the selected live leaf's window; selecting an empty slot is silent (no window to focus). Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is a no-op and only logs. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `g` · Config key: `focus_region` · Change in Settings → Hotkey → Region operations
 
@@ -57,7 +57,6 @@ This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`):
 | No selected_region (including when there is no current scene) | Silently refused (you must have a selection first: `prefix+q N`, or select automatically by left-clicking a layout window / split / replace) |
 | The selected `(binding, variant, region)` has no remembered window | Silent |
 | The window in that slot is dead | Silent |
-| Current scene is a snapshot | Silent (snapshots have no editable regions) |
 | A macOS tile job is running | Silent skip (all region actions are gated) |
 | On macOS, the target region's display cannot be settled to its home desktop (missing or disabled "Switch to Desktop N" shortcut, unavailable desktop, or topology mismatch) | Shows the home-desktop failure toast ("Desktop {n} shortcut required" when the shortcut is missing or disabled, otherwise "Cannot return to the target display’s desktop"); aborts focus without restoring, activating, moving the mouse, or recording a recent use |
 | Windows fails to read the window rectangle or call `SetCursorPos` | Returns an error (only logged; no UI message); the window has been activated, but subsequent steps (including focus verification and the `prefix+t` recent-use record) are skipped |

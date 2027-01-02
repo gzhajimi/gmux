@@ -198,7 +198,7 @@ Page section: "Hotkeys → Action chords → Layout navigation".
 |---|---|---|---|
 | [`next_layout`](hotkeys/next-layout-en.md) | `n` | `Ctrl+M n` | Cycle forward through usable configured layouts and in-memory snapshots in original order; every step needs a full `prefix+n` |
 | [`prev_layout`](hotkeys/prev-layout-en.md) | `p` | `Ctrl+M p` | Cycle backward through the same sequence; every step needs a full `prefix+p` |
-| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recently successfully recorded configured layouts or snapshots; temporary tiling layouts are not recorded |
+| [`last_layout`](hotkeys/last-layout-en.md) | `l` | `Ctrl+M l` | Toggle between the two most recently successfully recorded configured layouts, snapshots, or temporary tiling scenes (a temporary scene bounces to and from the scene before it) |
 | [`list_layouts`](hotkeys/list-layouts-en.md) | `w` | `Ctrl+M w` | List configured layouts and snapshots; hjkl select, Tab toggles Recent/Original order, Space toggles detail, `/` search (pinyin supported), x deletes a snapshot, Enter confirms |
 | [`list_apps`](hotkeys/list-apps-en.md) | `a` | `Ctrl+M a` | OSD groups windows by app; Enter tiles all windows of that app; x closes windows, d minimizes windows (card removed, OSD stays open); `/` search |
 | [`tile_recent`](hotkeys/tile-recent-en.md) | `t` | `Ctrl+M t` | Tile the N most recently used windows across displays; within 1 s press digit 1–9 (0 = 10), Enter for the default, or Esc to cancel |
@@ -231,7 +231,7 @@ A selected region is not a hard prerequisite for every action: `prefix+g` requir
 
 Notes:
 
-- On a snapshot scene, `show_regions`, `cycle_region`, `fullscreen`, `focus_region`, `split_region`, `close_window`, and `collapse_region` have no effect; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
+- When a snapshot scene has a live layout (its in-memory scene), `show_regions`, `fullscreen`, `focus_region`, `split_region`, `close_window`, `collapse_region`, and `swap_regions` work like an ordinary layout (adjustments live in the in-memory scene; `prefix+r` resets to the saved snapshot); `cycle_region` still has no effect on snapshot scenes; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
 - The `cycle_region` row has a "Window picker mode" dropdown (`[hotkey] cycle_region_mode`, default `grid`; "Grid" / "Sequential"); the `cycle_timeout_ms` field only appears in sequential mode. Both modes share the same candidate filtering and MRU ordering; the grid panel's auto-close time shares `layout_list_timeout_ms` with `prefix+w`.
 - Periodic reclamation is driven by `region_cleanup_interval_ms` (default 1000 ms): regions whose windows are dead are always reclaimed; a minimized split child is merged when its root subtree still has a normal window; minimizing an entire lone top-level region does not trigger reclamation.
 
@@ -242,21 +242,21 @@ Notes:
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
 | [`swap_displays`](hotkeys/swap-displays-en.md) | `m` | `Ctrl+M m m`, `Ctrl+M m <digit><digit>`, `Ctrl+M m <digit> Enter`, `Ctrl+M m <digit> o`, or `Ctrl+M m s s`, `Ctrl+M m s <digit> Enter`, `Ctrl+M m s <digit><digit>` | Swap the entire layout between two displays: `mm` quick swap (uses configured `quick_swap`, otherwise physical displays 0/1), two digits swap directly, digit+Enter swaps with the default display, digit+o sets a sticky target and opens the `prefix+o` picker on that display; the `s` prefix (`s s`, `s <digit> Enter`, `s <digit><digit>`) swaps all swappable windows between two displays (layout untouched; the visibility threshold is configurable on this page) |
-| [`swap_regions`](hotkeys/swap-regions-en.md) | `e` | `Ctrl+M e` | Swap the current and previous selected regions; with exactly two regions, swap directly. Empty app associations also swap. Supports configured and `prefix+a/t` temporary layouts; snapshots are excluded. |
+| [`swap_regions`](hotkeys/swap-regions-en.md) | `e` | `Ctrl+M e` | Swap the current and previous selected regions; with exactly two regions, swap directly. Empty app associations also swap. Supports configured layouts, `prefix+a/t` temporary layouts, and snapshot scenes (a snapshot swaps the live occupants, leaves z on the original region, and does not modify the saved snapshot). |
 
 "Other" group (page section: "Hotkeys → Action chords → Other"):
 
 | Action | Default key | Full sequence | Effect |
 |---|---|---|---|
 | [`show_desktop`](hotkeys/show-desktop-en.md) | `space` | `Ctrl+M Space` | System-level show desktop / restore: Windows uses Shell COM `ToggleDesktop`; macOS first settles all displays to their home desktops (on failure aborts without sending F11), then synthesizes F11 (needs Accessibility permission) |
-| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-run the current configured layout or snapshot; clears the current scene's selection, configured-layout temporary fullscreen and live split, and the global cycle session; skipped for `prefix+a` / `prefix+t` temporary layouts |
+| [`restore`](hotkeys/restore-en.md) | `r` | `Ctrl+M r` | Re-run the current configured layout or snapshot; clears the current scene's selection, the current binding's temporary fullscreen flags and live layout (both configured layouts and snapshot scenes; a snapshot resets the live layout and re-matches against the saved snapshot), and the global cycle session; skipped for `prefix+a` / `prefix+t` temporary layouts |
 | [`open_help`](hotkeys/open-help-en.md) | `?` | `Ctrl+M ?` | Open the Settings window's Help page (focus and navigate if already open); `?` normalizes to `/` in the engine, no Shift required |
 
 Notes:
 
 - With the Settings window focused, `F1` jumps to the Help page; except on `/about`, `/oss`, and during prefix capture.
 - `show_desktop` clears the `prefix+o` temporary open layer first; `restore` also clears it on trigger even if restoration is then skipped or rejected.
-- `swap_displays` works on configured layouts, snapshots, and temporary layouts; snapshots are resubmitted with the new display ownership. The `s` prefix is a window-level swap; it does not depend on the current layout/scene and creates no snapshot.
+- `swap_displays` works on configured layouts, snapshots, and temporary layouts; snapshots rewrite the saved display ownership and apply it to the live scene (live split/swap/empty-slot adjustments are kept) before resubmitting. The `s` prefix is a window-level swap; it does not depend on the current layout/scene and creates no snapshot.
 
 ### 2.6 Advanced settings
 
@@ -308,4 +308,4 @@ Every GUI change ultimately lands in one TOML:
 %APPDATA%\gmux\config.toml
 ```
 
-Editing this file directly and triggering **Tray → Reload config** also works; the GUI is "another entry point", not the only path. The config can be synced via git / Dropbox, but the EDID serials in `display_profiles` are **machine-specific** — across machines you need to re-detect displays or pre-assign matching `name`s on both machines.
+Editing this file directly and triggering **Tray → Reload config** also works; the GUI is "another entry point", not the only path. The config can be synced via git / Dropbox, but the EDID serials in `display_profiles` are **machine-specific** — across machines you need to re-detect displays or pre-assign matching `name`s on both machines.

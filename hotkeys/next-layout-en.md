@@ -20,7 +20,7 @@ title: prefix+n — Next layout
 - Order = configured layouts in config-file / Layouts page left-column order, followed by snapshots in save order (labels `.s1`, `.s2`, …; an empty capture still consumes a sequence number, so numbering can have gaps).
 - `prefix+w` defaults to most-recently-used order (recently used first, the rest in their original sequence order: config order, then snapshot save order); its display order does not change the `n/p` cycle. Snapshots remain available on Free, do not count against the configured-layout limit, and are never locked by the Free tier.
 - Wraps from the tail back to the head; with a one-item list, it selects and re-applies that same item.
-- If the current layout is not in the sequence (for example a configured layout stops matching after a hot-plug, or the current snapshot was just deleted), `prefix+n` starts from the first item. The current position comes from the most recently recorded current layout (or, on macOS, a submitted layout whose round is still in flight); temporary tiling scenes are not recorded, and triggering navigation leaves the temporary scene before applying the target.
+- If the current layout is not in the sequence (for example a configured layout stops matching after a hot-plug, the current snapshot was just deleted, or the current layout is a temporary layout), `prefix+n` starts from the first item. The current position comes from the most recently recorded current layout (or, on macOS, a submitted layout whose round is still in flight). Temporary scenes are not in the `n / p` sequence; they are recorded in the two-slot `prefix+l` history, and once navigation leaves one, it becomes the previous scene and can be returned to with `prefix+l`.
 - Snapshots are not filtered by the current displays: a snapshot stays in the sequence even if a display it was saved on is gone, and those windows are skipped on restore. If no window can be placed, `snapshot_no_windows` is shown and the current layout and history stay unchanged.
 
 ---
@@ -31,7 +31,7 @@ The following are **not** visited by `prefix+n`:
 
 - Configured bindings with no variant matching the currently connected physical displays.
 - Configured bindings locked under Free (from the 10th non-reserved binding in config order; earlier bindings whose variants do not match still consume an index). Snapshots do not count against this limit and are never locked.
-- Temporary tiling scenes: they have no layout entry and are not in the sequence.
+- Temporary tiling scenes: they have no layout entry and are not in the sequence (they do take part in the `prefix+l` history; see [`prefix+l`](last-layout-en.md)).
 
 ---
 

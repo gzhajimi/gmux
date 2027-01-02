@@ -10,7 +10,7 @@ title: prefix+o — Open window (app picker)
 
 `prefix+o` opens the same app picker as [`prefix+c`](split-region-en.md), then places the chosen app's window on the **target monitor** (by default the display next to the picker's display; you can target one explicitly with the `prefix+m+digit+o` sequence described below) at a configurable size, centered. Unlike `prefix+c`, it does **not** create or occupy a region — the placed window is not tracked by restore, cycle, focus, or swap operations.
 
-> **Snapshot scenes:** a snapshot has no editable regions, so region actions do nothing; `prefix+o` still opens the picker and places a window, and the temp layer can put that window away with `prefix+d` / `prefix+x` (while the stack is non-empty, `d` / `x` act on the temp window first). See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** region actions are available when a snapshot scene has a live layout (see [Save a snapshot](save-layout-en.md)); `prefix+o` still opens the picker and places a window, and the temp layer can put that window away with `prefix+d` / `prefix+x` (while the stack is non-empty, `d` / `x` act on the temp window first).
 
 > Default chord: `o` · Config key: `open_window` · Size setting: `[hotkey].open_window_percent` (50–100, default 75) · Change the chord in Settings → Hotkeys → Action chords → Region operations; change the size in Settings → Hotkeys → Advanced
 
@@ -53,17 +53,17 @@ The **panel display** is chosen when the picker opens; the **placement display**
 
 ## Reuse-then-spawn behavior
 
-The engine first computes the windows occupied by the current scene (live layout: windows of all visible leaf regions; snapshot scene: windows claimed by the snapshot), then looks among the app's other windows for a **free window** in MRU order:
+The engine first computes the windows occupied by the current scene (live layout: windows of all visible leaf regions; snapshot scene: windows claimed by the snapshot plus the windows bound to live-layout leaves — including windows brought in by adjustments such as split), then looks among the app's other windows for a **free window** in MRU order:
 
 | App window state | What happens |
 |---|---|
-| A free (not occupied by the layout / snapshot) window exists | Take the most recently used one by MRU, move it to the placement display, and center it at the above size |
+| A free (not occupied by the layout / snapshot scene's live layout) window exists | Take the most recently used one by MRU, move it to the placement display, and center it at the above size |
 | No free window, but the app is running | Launch a new instance, wait for and locate the new window, then place it |
 | App is not running | Launch the app, wait for and locate the new window, then place it |
 | Shifted direct pick (leading `[d]` with `Shift + digit`; on Windows also `Shift + Enter`) | Skip reuse; always launch a new instance |
 | Launch fails, is blocked by the system, or the new-window wait times out | Silently abandoned (logged only): no placement, no layout change, no temp-stack entry |
 
-- The engine **never closes** existing windows to satisfy this action (non-destructive), and never pulls windows occupied by the layout / snapshot as free windows; with no free window it only tries a new launch and gives up if that fails.
+- The engine **never closes** existing windows to satisfy this action (non-destructive), and never pulls windows occupied by the layout / snapshot scene's live layout as free windows; with no free window it only tries a new launch and gives up if that fails.
 - After a window is acquired, placement follows "restore if needed → move to the computed rectangle → activate". Recording the temp-stack entry prefers the window rectangle read back after placement, falling back to the requested rectangle when unreadable.
 
 ---
@@ -78,7 +78,7 @@ Every time `prefix+o` acquires and places a window, the engine records the windo
 | `prefix+x` | Closes the top window (follows the platform close flow, like the region version) |
 
 - **Last in, first out**: when you open several windows in a row, the newest one is put away first. Re-opening the same window only updates its entry and moves it to the top instead of stacking it twice.
-- **Takes priority over region actions**: while the temp layer is non-empty, `d` / `x` act only on the top entry and **consume the press**; they never fall through to the selected region, snapshot, or region cleanup, whatever the outcome. Normal region behavior resumes once the stack is empty (region `d` / `x` still do nothing on a snapshot scene).
+- **Takes priority over region actions**: while the temp layer is non-empty, `d` / `x` act only on the top entry and **consume the press**; they never fall through to the selected region, snapshot, or region cleanup, whatever the outcome. Normal region behavior resumes once the stack is empty (region `d` / `x` act on the snapshot scene's live layout when one exists and do nothing when there is none).
 - **Not cleared by idling or picker interactions**: switching apps, clicking, typing, idling, picker keys, Esc / timeout all leave the temp layer intact; pressing `prefix+o` again adds to it. Clearing happens when an action chord other than `prefix+o` / `prefix+d` / `prefix+x` fires (such as `prefix+r`, `prefix+q`, `prefix+c`, `prefix+m`, `prefix+w`, etc.) or any layout binding fires: the whole stack is cleared before the action / binding executes (even if the layout binding is locked and skipped on the Free tier, it is still cleared first).
 - **Changed windows are skipped**: if the top window was moved, resized, minimized, or maximized after it opened, or its current geometry cannot be read, `d` / `x` leave it alone, show the "Temporary window changed" toast (`open_temp_stale`), and remove that entry from the temp layer. The tolerance is 8 pixels each for x, y, width, and height: if any value of the current rectangle differs from the recorded rectangle (preferring the read-back value after placement) by more than 8 pixels, it counts as changed. That press is consumed and does not fall through to a region.
 - **Closed windows**: an entry whose window no longer exists is removed silently (debug log only) with no toast; the press is still consumed.

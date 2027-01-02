@@ -67,7 +67,7 @@ Change it in Settings → System → Engine → "Default recent-window tile coun
 ## Platform notes
 
 - **Windows**: windows that run at a higher integrity level than gmux (elevated windows, which UIPI refuses to place) are excluded from the candidates. After tiling, only the stacking order is adjusted; nothing is focused automatically.
-- **macOS**: candidates are ordinary windows on each display's home Space. On `prefix+t`, it first checks Accessibility permission (if revoked, shows a toast and stops), then cancels and waits for any in-progress placement to settle (on timeout it silently skips), and then enters the 1-second count phase without switching desktops. Only after the count is confirmed (digit 1–9, `0` = 10, `Enter`, or the timeout default) does it unconditionally settle all displays back to their home desktops, then tile; if settling fails it shows the home-desktop failure toast and skips tiling this time. `Esc` or another cancel key (or a cancelled count) neither switches desktops nor tiles. Recent-window recording is paused during quiesce, settling, and tiling so foreground events from switching do not reorder the candidates. Placement runs asynchronously in a background job; while the job is pending, actions that would change the current layout (such as `prefix+r`, `prefix+m`, and region actions) are skipped, while `prefix+q` still shows the temporary layout. When placement finishes, the most recently used window is focused automatically.
+- **macOS**: candidates are ordinary windows on each display's home Space. On `prefix+t`, it first checks Accessibility permission (if revoked, shows a toast and stops), then cancels and waits for any in-progress placement to settle (on timeout it silently skips), and then enters the 1-second count phase without switching desktops. Only after the count is confirmed (digit 1–9, `0` = 10, `Enter`, or the timeout default) does it unconditionally settle all displays back to their home desktops, then tile; if settling fails it shows the home-desktop failure toast and skips tiling this time. `Esc` or another cancel key (or a cancelled count) neither switches desktops nor tiles. Recent-window recording is paused during quiesce, settling, and tiling so foreground events from switching do not reorder the candidates. Placement runs asynchronously in a background job; while the job is pending, actions that would change the current layout (such as `prefix+r`, `prefix+m`, and region actions) are skipped, while `prefix+q` still shows the temporary layout. When placement finishes, the most recently used window is focused automatically. The provisional placeholder layout while the job runs is not recorded in the `prefix+l` history; the scene is recorded when the job finishes and the final layout is installed.
 
 ---
 
@@ -87,12 +87,13 @@ Tiling reuses the same grid and placement pipeline as `prefix+a`:
 
 ## The temporary layout after tiling
 
-After a successful tile, the placed windows form an in-memory **temporary layout** (nothing is written to any binding), with the same behavior as after a `prefix+a` tile:
+After a successful tile is finally installed, the placed windows form an in-memory **temporary layout** (nothing is written to any binding), with the same behavior as after a `prefix+a` tile; it is also a returnable history node:
 
 - `prefix+q` immediately shows each region's number; region actions such as `prefix+z / g / c / x / d` work as usual.
 - `prefix+m` (swap displays) also applies to the temporary layout.
-- The temporary layout **does not appear in `prefix+w`** and is not part of the `prefix+n / p / l` sequence or highlighting.
-- Running `prefix+t` again (or `prefix+a`) replaces the temporary layout, keeping only the latest one; applying any real layout (binding) clears it.
+- The temporary layout **does not appear in `prefix+w`** and is not part of the `prefix+n / p` sequence or highlighting; while a temporary layout is current, `prefix+n` starts from the first item and `prefix+p` from the last.
+- Entering the temporary layout makes it the current scene and the scene you came from the `prefix+l` return target: pressing `prefix+l` inside it returns to the previous scene, and after leaving you can return to it with `prefix+l`; returning restores it exactly as you left it (splits / swaps / fullscreen / selection / slot memory), with windows that were marked fullscreen physically restored to their normal region rects on leaving and fullscreened again on return. On macOS, returning first settles the displays involved to their home desktops; a failure shows the home-desktop failure toast and abandons the return.
+- Running `prefix+t` again (or `prefix+a` / `prefix+u`) to tile a new temporary layout makes the old one the `prefix+l` return target until it is evicted from the two history slots (or a reset such as a display topology change, config reload, or licensing-tier recompile discards it).
 - `prefix+r / f` do not apply to temporary layouts.
 - After a tiled window is closed or collapsed (`prefix+x / d`), its region slot and number remain, just with no window in it.
 

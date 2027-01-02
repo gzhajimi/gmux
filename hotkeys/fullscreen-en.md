@@ -10,7 +10,7 @@ title: prefix+z — Region temporary fullscreen
 
 `prefix+z` enlarges the selected region's current window to fill the **entire display's work area** (avoiding the taskbar / Dock); press it again to leave temporary fullscreen. Ordinary regions return to their original rectangle; regions marked `is_native_maximize` return to the maximized state.
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+z` works like an ordinary layout; fullscreen flags use the same `(binding, variant, region)` keys, here `(#sN, #sN, region)`. Leaving fullscreen returns the window to its region's z layer (overlapping neighbours may cover it, but focus still goes to the window); the flag survives switching away and back; `prefix+r` on a snapshot scene clears the current binding's fullscreen flags; deleting a snapshot clears them. Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is still a no-op and only logs. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `z` · Config key: `fullscreen` · Change in Settings → Hotkey → Region operations
 
@@ -26,7 +26,7 @@ title: prefix+z — Region temporary fullscreen
 
 > One-shot: `prefix+q` → `z` → `digit` selects that region and runs this action immediately (see [prefix+q](show-regions-en.md)).
 >
-> This also works in a temporary tile scene (opened with `prefix+a` / `prefix+t`); when leaving the temporary scene, windows marked fullscreen there are restored to their original leaf rectangles.
+> This also works in a temporary tile scene (opened with `prefix+a` / `prefix+u` / `prefix+t`); when leaving the temporary scene, windows marked fullscreen there are restored to their original leaf rectangles (the marks are kept), and they are fullscreened again when you return with `prefix+l`.
 
 On macOS, after the target region and its window have been resolved, and before toggling fullscreen, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without changing the fullscreen state. With no current scene, an invalid target region, or a dead target window, the action is silently skipped before settling, so no desktop switch occurs.
 
@@ -38,9 +38,10 @@ It **does not modify the variant**:
 
 - The state exists only as runtime fullscreen flags in the engine, keyed by `(binding, variant, region)`; it is not written to TOML and does not modify variant definitions.
 - Switching to another binding and back: as long as you return to the same `(binding, variant, region)`, the flag persists and later placements keep treating it as whole-work-area fullscreen; if the variant or region changes, the old flag no longer matches the current scene and has no effect; dead-region cleanup removes the matching flag for a removed region under the current variant.
-- `prefix+r` (restore) on an ordinary layout clears only the **current binding's** region fullscreen flags, then re-applies the current layout from TOML; other bindings' flags stay untouched. Restore on a snapshot does not clear fullscreen flags; restore in a temporary scene is skipped.
+- `prefix+r` (restore) clears only the **current binding's** region fullscreen flags, then re-applies the current layout (an ordinary layout is re-applied from TOML; on a snapshot scene the live layout is reset and re-matched against the saved snapshot); other bindings' flags stay untouched. Restore in a temporary scene is skipped.
 - Closing the region's current window (`prefix+x`), collapsing the region (`prefix+d`), dead-region cleanup, deleting a snapshot, config reload, recompile triggered by a license tier change, and display topology re-detection clear the matching or all fullscreen flags; replacing a region's window (replace) preserves that region's fullscreen flag; submitting/switching a snapshot does not clear existing flags.
-- In a temporary tile scene, `prefix+z` uses the temporary scene's own `(binding, "temp", region)` flag; leaving the temporary scene first records the flagged windows and their original leaf rectangles and destroys the temporary scene (clearing its flags, selection, and slots), then restores the windows to their original leaf rectangles (600 ms verification; failure is only logged).
+- In a temporary tile scene, `prefix+z` uses the temporary scene's own `(binding, "temp", region)` flag; leaving the temporary scene only suspends it (flags, selection, slots, and the rest of its state are kept) and physically puts the flagged windows back to their original leaf rectangles (600 ms verification; failure is only logged); returning to the temporary scene with `prefix+l` fullscreens them again. The flags, selection, and slots are discarded only when the temporary scene is cleaned up (evicted from the history slots, or on a reset).
+- In a snapshot scene regions may overlap and z is a property of the region (0 is frontmost; the initial z is the snapshot entry index): entering fullscreen temporarily puts the target on top as a cover (without changing z); leaving fullscreen returns it to its region's z layer, so overlapping neighbours may cover it while focus still goes to the target window (it is not forced on top). Split children inherit their parent region's z, and swapping regions exchanges only occupants, leaving z on the original region.
 
 ---
 
@@ -82,7 +83,7 @@ All of the following are rejected before settling the home desktop, so no deskto
 
 | Situation | Behavior |
 |---|---|
-| Current scene is a snapshot | Silent (snapshots have no editable regions) |
+| Current snapshot scene has no live layout (for example right after a reset before it is rebuilt) | Silent (log only) |
 | A macOS tile job is running | Silent skip (all region actions are gated) |
 | No layout currently available / cannot determine the current scene's variant | Silent |
 | Target region (the selected region, otherwise region 0) has no matching region in the current scene | Silent; also clears the stale fullscreen flag for that `(binding, variant, target)` |

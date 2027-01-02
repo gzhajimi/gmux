@@ -10,7 +10,7 @@ title: prefix+d — Collapse region (minimize window)
 
 `prefix+d` **minimizes** the current window in the selected region and immediately reclaims its tile in the layout. Unlike [`prefix+x`](close-window-en.md), it **doesn't close** the window — the app keeps running and the window is fully recoverable. If the `prefix+o` temp-open layer is non-empty, it handles the top entry first: when the entry is still valid, it minimizes that window and does not touch the selected region (see [prefix+o — Open window](open-window-en.md)).
 
-> **Snapshot scenes:** a snapshot has no operable regions, so region actions have no effect. The temp-open layer is handled before the snapshot check, though, so a window opened by `prefix+o` can still be put away or closed with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). A temporary layout produced by `prefix+a` / `prefix+t` tiling is a real live layout, not a snapshot, so region actions work normally there. For a snapshot, switch first to a configured layout with `prefix+n/p/l` or `prefix+w`. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+d` works like an ordinary layout; but a snapshot scene only matches the saved snapshot and never discovers or launches apps, so reclaiming a top-level region's window keeps the region as an empty slot with no automatic refill (`prefix+r` re-matches against the saved snapshot). The temp-open layer is still handled before the snapshot check, so a window opened by `prefix+o` can still be put away or closed with `prefix+d` / `prefix+x` (see [prefix+o — Open window](open-window-en.md)). Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is a no-op and only logs. A temporary layout produced by `prefix+a` / `prefix+t` tiling is a real live layout, so region actions work normally there. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `d` · Config key: `collapse_region` · Change in Settings → Hotkeys → Region operations
 
@@ -75,10 +75,10 @@ The selected region's window:
   - If the target is a top-level (unsplit) region: the node is not deleted; only its window is cleared while its id, position, display, and slot name are kept — the region stays, now as an empty slot.
   - If one cleanup empties an entire split subtree, the root node collapses into an empty region; the top-level region always remains.
 - **Related state cleanup**: forget any selection pointing at a reclaimed/invalidated region, clear its fullscreen flag and slot memory across variants for that binding, clear the current scene's binding window assignments, and clear the cycle session.
-- The engine does **not** automatically place a new window into the vacated region.
+- The engine does **not** automatically place a new window into the vacated region. A snapshot scene only matches the saved snapshot and never discovers or launches apps, so a top-level region stays an empty slot with no refill; only `prefix+r` resets the live layout and re-matches against the saved snapshot.
 - To bring the window back:
   - The window was never destroyed: click it in the taskbar / Dock to restore it.
-  - Re-triggering the same binding reuses the current live layout: a surviving top-level empty slot can be restored and placed again by the binding's normal window discovery (which includes minimized windows); a split child that was removed is not recreated by re-triggering the same binding.
+  - Re-triggering the same binding reuses the current live layout: for configured layouts, a surviving top-level empty slot can be restored and placed again by the binding's normal window discovery (which includes minimized windows); snapshot scene re-entry never discovers or launches apps, and only `prefix+r` re-matches the saved snapshot; a split child that was removed is not recreated by re-triggering the same binding.
   - `prefix+r` resets the current live layout and re-applies the current binding (it is skipped in a temporary tiled scene); temporary split windows that are not part of the binding are not recreated by it.
   - After selecting a region, `prefix+f` cycles other windows of that app.
 
@@ -119,7 +119,7 @@ These all describe the region path when the temp-open layer is empty; when the t
 |---|---|
 | No layout currently available | Silent (log only) |
 | The current scene has no available variant | Silent; does not clear the fullscreen flag |
-| Current scene is a snapshot | Region action is not executed |
+| Current snapshot scene has no live layout (for example right after a reset before it is rebuilt) | Region action is not executed (log only) |
 | selected_region has no available region, no window in that slot, or its window no longer exists | Silent; also clears the stale fullscreen flag for that target region |
 | A macOS tile job is still in progress | Action skipped (log only) |
 | macOS layout-worker quiesce times out | This collapse is skipped |

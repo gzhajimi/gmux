@@ -10,7 +10,7 @@ title: prefix+z — 区域临时全屏
 
 `prefix+z` 把选中 region 的当前窗口放大到**整块显示器的工作区**（避开任务栏 / Dock），再按一次退出临时全屏。普通 region 会回到原矩形；标记为 `is_native_maximize` 的 region 会回到最大化状态。
 
-> **快照场景**：此动作在快照上不生效。快照没有可操作的 region；请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+> **快照场景**：快照场景有 live layout（现场）时，`prefix+z` 与普通布局一样可用；全屏标记和普通布局同一套，键为 `(binding, variant, region)`（快照场景即 `(#sN, #sN, region)`）。退出全屏时窗口回到所在 region 的 z 层（重叠的邻居可能盖住它，焦点仍给该窗口）；切走再切回标记保留；`prefix+r` 在快照场景会清掉当前绑定的全屏标记；删除快照会清标记。快照场景没有 live layout 时（例如重置后尚未重建）不生效、只写日志。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`z` · 配置项：`fullscreen` · 在「设置 → 快捷键 → 区域操作」改
 
@@ -26,7 +26,7 @@ title: prefix+z — 区域临时全屏
 
 > 一步到位：`prefix+q` → `z` → `数字`，选中该区并立即执行本操作（详见 [prefix+q](show-regions-zh.md)）。
 >
-> 临时平铺场景（`prefix+a` / `prefix+t` 打开）里同样生效；离开临时场景时，临时场景里带全屏标记的窗口会恢复到原 leaf 矩形。
+> 临时平铺场景（`prefix+a` / `prefix+u` / `prefix+t` 打开）里同样生效；离开临时场景时，临时场景里带全屏标记的窗口会恢复到原 leaf 矩形（标记保留），用 `prefix+l` 返回时重新全屏。
 
 macOS 上，在确定目标 region 及目标窗口有效之后、执行全屏切换之前，会先把目标 region 所在显示器切回主桌面（已位于主桌面则跳过；共享 Space 模式只切一次）。切回失败时显示主桌面失败提示并中止，不改变全屏状态。没有当前场景、目标 region 无效或目标窗口已死时会在切回桌面之前静默跳过，不会切换桌面。
 
@@ -38,9 +38,10 @@ macOS 上，在确定目标 region 及目标窗口有效之后、执行全屏切
 
 - 状态只存在引擎运行时的全屏标记里，键为 `(binding, variant, region)`；不写 TOML，也不修改 variant 定义。
 - 切到别的绑定再切回：只要回到同一个 `(binding, variant, region)`，标记保留，重新摆放时仍按整屏工作区处理；variant 或 region 变化后，旧标记不再匹配当前场景、不会生效；失效 region 清理会删掉当前 variant 下被移除 region 的对应标记。
-- `prefix+r`（restore）在普通布局下只清掉**当前绑定**的所有 region 全屏标记，再按 TOML 重摆当前布局；其它绑定的标记不动。快照场景的 restore 不清全屏标记；临时场景的 restore 本身被跳过。
+- `prefix+r`（restore）只清掉**当前绑定**的所有 region 全屏标记，再重新应用当前布局（普通布局按 TOML 重摆；快照场景清掉现场并按快照存档重新匹配摆放）；其它绑定的标记不动。临时场景的 restore 本身被跳过。
 - 关闭 region 当前窗口（`prefix+x`）、回收 region（`prefix+d`）、失效 region 清理、删除快照、配置重载、许可证 tier 变化触发的重编译、显示器拓扑重新检测，会清掉对应或全部全屏标记；替换 region 窗口（replace）会保留该 region 的全屏标记；提交/切换快照不会清掉已有标记。
-- 在临时平铺场景中按 `prefix+z` 使用临时场景自己的 `(binding, "temp", region)` 标记；离开临时场景时，先记录带标记窗口及其原 leaf 矩形并销毁临时场景（清掉它的标记、选区和槽位），再把窗口放回原 leaf 矩形（600 ms 校验，未落定只记日志）。
+- 在临时平铺场景中按 `prefix+z` 使用临时场景自己的 `(binding, "temp", region)` 标记；离开临时场景只是挂起保留（标记、选区、槽位等现场都保留），先把带标记的窗口物理放回原 leaf 矩形（600 ms 校验，未落定只记日志）；之后用 `prefix+l` 返回临时场景时，这些窗口会重新全屏。只有临时场景被清理（被挤出历史槽位或遇到重置）时才丢弃它的标记、选区和槽位。
+- 快照场景里 region 可以重叠，z 序是 region 的属性（0 最前，初始 z = 快照条目序号）：进入全屏时目标作为临时 cover 置顶（不改 z）；退出全屏时按所在 region 的 z 层回层，重叠的邻居可能盖住它，焦点仍给目标窗口（不强制置顶）。split 子块继承父 region 的 z，交换 region 只换占用者、z 留原 region。
 
 ---
 
@@ -82,7 +83,7 @@ macOS 上，在确定目标 region 及目标窗口有效之后、执行全屏切
 
 | 情况 | 行为 |
 |---|---|
-| 当前是快照场景 | 静默（快照没有可操作 region） |
+| 当前是快照场景且没有 live layout（例如重置后尚未重建） | 静默（只写日志） |
 | macOS 有 tile 任务在运行 | 静默跳过（所有区域操作都被门控） |
 | 当前没有可用布局 / 无法确定当前场景的 variant | 静默 |
 | 目标 region（有选区时为选区，否则为 region 0）在当前场景找不到对应 region | 静默；同时清掉该 `(binding, variant, target)` 的过期全屏标记 |

@@ -10,7 +10,7 @@ title: prefix+x — 关闭区域窗口
 
 `prefix+x` 关闭选中 region 当前那一个窗口。**不重启应用**，只关那一个窗口。若 `prefix+o` 的临时打开层非空，则优先处理栈顶条目：条目有效时直接关闭那个窗口，不触碰选中 region（见 [prefix+o — 打开窗口](open-window-zh.md)）。
 
-> **快照场景**：快照没有可操作的 region，区域动作整体不生效；但临时打开层在快照判断之前处理，所以 `prefix+o` 打开的窗口仍可用 `prefix+d` / `prefix+x` 收起/关闭（见 [prefix+o — 打开窗口](open-window-zh.md)）。由 `prefix+a` / `prefix+t` 平铺生成的临时布局是真实 live layout，不属于快照，区域动作照常可用。若当前是快照，请先用 `prefix+n/p/l` 或 `prefix+w` 切到配置布局。详见[保存快照](save-layout-zh.md)。
+> **快照场景**：快照场景有 live layout（现场）时，`prefix+x` 与普通布局一样可用；但快照场景只按存档匹配、不按 app 发现或启动，关闭顶层 region 的窗口后该 region 保留为空槽、不会自动补位（`prefix+r` 才会按快照存档重新匹配）。临时打开层仍在快照判断之前处理，所以 `prefix+o` 打开的窗口仍可用 `prefix+d` / `prefix+x` 收起/关闭（见 [prefix+o — 打开窗口](open-window-zh.md)）。快照场景没有 live layout 时（例如重置后尚未重建）不生效、只写日志。由 `prefix+a` / `prefix+t` 平铺生成的临时布局是真实 live layout，区域动作照常可用。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`x` · 配置项：`close_window` · 在「设置 → 快捷键 → 区域操作」改
 
@@ -64,9 +64,9 @@ macOS 上，走 region 路径（临时打开层为空）时，在确定目标 re
   - 目标是顶层（未 split）的 region：节点不删除，只清空窗口，保留编号、位置、显示器和槽位名——region 仍在，但成为空位。
   - 若一次清理把整个 split 子树清空，根节点会收拢为一个空 region；顶层 region 始终保留。
 - **相关状态清理**：忘记指向失效/回收 region 的选中状态，清掉对应全屏标记和该 binding 跨 variant 的槽位记忆，清掉当前场景的绑定窗口分配，并清除 cycle 会话。
-- 引擎**不会**自动给空出来的 region 摆下一个窗口。
+- 引擎**不会**自动给空出来的 region 摆下一个窗口。快照场景只按快照存档匹配、不按 app 发现或启动，顶层 region 保留为空槽且不自动补位；`prefix+r` 才会清掉现场并按快照存档重新匹配。
 - 想重新利用空位或找回窗口：
-  - 重新触发同一个 binding 会复用当前 live layout：仍保留的顶层空位可按 binding 正常重新发现/启动应用并放置；已被移除的 split 子区不会被同一个 binding 重建。
+  - 重新触发同一个 binding 会复用当前 live layout：配置布局下，仍保留的顶层空位可按 binding 正常重新发现/启动应用并放置；快照场景重新进入不会发现或启动应用，只有 `prefix+r` 会按快照存档重新匹配；已被移除的 split 子区不会被同一个 binding 重建。
   - `prefix+r` 会重置当前 live layout 并重新应用当前 binding（临时平铺场景下会被跳过）；不在 binding 中的临时 split 窗口不会因此重建。
   - 选中 region 后，`prefix+f` 用于轮换该应用的其他窗口；被关闭的窗口本身要用应用自带的「最近关闭」恢复。
 
@@ -88,7 +88,7 @@ macOS 辅助功能权限不可用、扫描中权限丢失、布局已变化或�
 |---|---|
 | 当前没有可用布局 | 静默（只记日志） |
 | 当前场景没有可用 variant | 静默；不清全屏标记 |
-| 当前是快照场景 | 不执行区域动作 |
+| 当前是快照场景且没有 live layout（例如重置后尚未重建） | 不执行区域动作（只写日志） |
 | selected_region 对应位置没有可用 region、槽位没有窗口，或窗口已不存在 | 静默；同时清掉该目标 region 的 stale 全屏标记 |
 | macOS 平铺任务（tile job）尚未完成 | 跳过本次操作（只记日志） |
 | macOS 无法把目标 region 所在显示器切回主桌面（缺少或禁用了「切换到桌面 N」快捷键、桌面不可用或拓扑不匹配） | 显示主桌面失败提示（缺少或禁用快捷键时 `需要「切换到桌面 {n}」快捷键`，否则「无法返回目标屏桌面」）；中止关闭，不关闭窗口、不回收 region |

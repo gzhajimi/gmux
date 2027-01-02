@@ -70,7 +70,7 @@ The OSD is centered on the current display; the header shows the option count an
 
 ## Temporary layout after tiling
 
-The result is the same kind of temporary layout as after `prefix+a` / `prefix+t`, with the same status: `prefix+q` shows region numbers, region actions (`prefix+z / g / c / x / d`) work on it, and `prefix+m` can act on it; it does not show in `prefix+w` and is replaced/cleared by another `prefix+t / a / u` or a real layout.
+The result is the same kind of temporary layout as after `prefix+a` / `prefix+u` / `prefix+t`, with the same status: `prefix+q` shows region numbers, region actions (`prefix+z / g / c / x / d`) work on it, and `prefix+m` can act on it; `prefix+r` and `prefix+f` do not act on a temporary layout (explicit no-ops); it does not show in `prefix+w` and is not part of the `prefix+n / p` sequence (while it is current, `n` starts from the first item and `p` from the last). It is a returnable history node: entering it makes it the current scene, `prefix+l` inside it returns to the scene before it, and after leaving you can return to it with `prefix+l`, restored exactly as you left it (splits / swaps / fullscreen / selection / slot memory are kept; windows that were fullscreen are physically restored to normal rects on leaving and fullscreened again on return). Another `prefix+t / a / u` tile makes the old temporary layout the return target; it is cleaned up only when evicted from the history slots or on a reset.
 
 ---
 

@@ -10,7 +10,7 @@ title: prefix+c — Add an app to a region
 
 `prefix+c` adds an app to the target region: by default it **splits the region in two** (split), keeping the original app in one half and placing the new app in the other; it can also switch to **in-place replace** (replace), swapping the region's current window for the new app without changing the region layout.
 
-> **Snapshot scenes:** this action has no effect on a snapshot, which has no editable regions. Switch to a configured layout with `prefix+n/p/l` or `prefix+w` first. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+c` works like an ordinary layout (an empty slot can be split too); the two split children inherit the parent region's z (snapshot-scene live layout only; ordinary layouts and temporary scenes still order z by id). Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is a no-op and only logs. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `c` · Config key: `split_region` · Default mode: `[hotkey].split_default_mode` (`split` / `replace`, default `split`; change in Settings → Hotkeys → Advanced → "App picker default mode") · Rebind in Settings → Hotkeys → Action chords → Region operations
 
@@ -29,7 +29,7 @@ title: prefix+c — Add an app to a region
 
 **First press**: if there is no active layout, `prefix+c` does not open the picker; it loads the first currently available live layout and shows `split_bootstrap_press_again` ("Layout placed — press again to split"). Press `prefix+c` again once the layout exists to open the picker. If no live layout is available, it only shows `split_no_layout`.
 
-On macOS, after the quiesce, layout, target-leaf, and app preconditions pass, and before opening the app picker, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without opening the picker. If the picker is opened and then canceled or times out, the target display already settled home stays home. Precondition failures such as no available layout, snapshot scene, no apps, or a non-leaf target do not trigger a switch; the first-press bootstrap that loads the first available layout when no layout is active follows the normal layout-switch rules when applying that layout.
+On macOS, after the quiesce, layout, target-leaf, and app preconditions pass, and before opening the app picker, gmux settles the target region's display back to its home desktop (a display already home is skipped; in shared-Spaces mode the group is switched once). If settling fails, it shows the home-desktop failure toast and aborts without opening the picker. If the picker is opened and then canceled or times out, the target display already settled home stays home. Precondition failures such as no available layout, a snapshot scene without a live layout, no apps, or a non-leaf target do not trigger a switch; the first-press bootstrap that loads the first available layout when no layout is active follows the normal layout-switch rules when applying that layout.
 
 ---
 
@@ -93,7 +93,7 @@ Under the following, `prefix+c` does not execute or does not open the picker (si
 
 | Situation | Toast / behavior |
 |---|---|
-| Current scene is a snapshot | Silently does nothing |
+| Current snapshot scene has no live layout (for example right after a reset before it is rebuilt) | Silently does nothing (log only) |
 | No current layout and no available live layout | `split_no_layout` |
 | No current layout, but an available layout exists | Picker does not open; loads the first available layout and shows `split_bootstrap_press_again`; press again to split (applying that layout follows the normal layout-switch rules) |
 | Selected region is not a leaf (already split into an internal node or missing) | `split_not_leaf` |
