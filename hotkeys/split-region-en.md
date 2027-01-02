@@ -10,7 +10,7 @@ title: prefix+c — Add an app to a region
 
 `prefix+c` adds an app to the target region: by default it **splits the region in two** (split), keeping the original app in one half and placing the new app in the other; it can also switch to **in-place replace** (replace), swapping the region's current window for the new app without changing the region layout.
 
-> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+c` works like an ordinary layout (an empty slot can be split too); the two split children inherit the parent region's z (snapshot-scene live layout only; ordinary layouts and temporary scenes still order z by id). Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is a no-op and only logs. See [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** when a snapshot scene has a live layout (its in-memory scene), `prefix+c` works like an ordinary layout (an empty slot can be split too); the two split children inherit the parent region's z (snapshot scenes and temporary scenes; ordinary configured layouts still order z by id). Without a live layout on the snapshot scene (for example right after a reset before it is rebuilt), the action is a no-op and only logs. See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `c` · Config key: `split_region` · Default mode: `[hotkey].split_default_mode` (`split` / `replace`, default `split`; change in Settings → Hotkeys → Advanced → "App picker default mode") · Rebind in Settings → Hotkeys → Action chords → Region operations
 

@@ -10,7 +10,7 @@ title: prefix+c — 区域内追加应用
 
 `prefix+c` 在目标 region 内追加一个应用：默认把当前 region **切成两个**（split），原应用留在一半，新应用占另一半；也可以切换为**原位替换**（replace），用新应用替换该 region 当前的窗口而不改变区域划分。
 
-> **快照场景**：快照场景有 live layout（现场）时，`prefix+c` 与普通布局一样可用（空槽也可以拆）；split 的两个子 region 继承父 region 的 z（仅快照场景的现场；普通布局/临时场景的 z 序仍按编号）。快照场景没有 live layout 时（例如重置后尚未重建）不生效、只写日志。详见[保存快照](save-layout-zh.md)。
+> **快照场景**：快照场景有 live layout（现场）时，`prefix+c` 与普通布局一样可用（空槽也可以拆）；split 的两个子 region 继承父 region 的 z（快照场景与临时场景的现场；普通配置布局仍按编号）。快照场景没有 live layout 时（例如重置后尚未重建）不生效、只写日志。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`c` · 配置项：`split_region` · 默认模式：`[hotkey].split_default_mode`（`split` / `replace`，默认 `split`；可在「设置 → 快捷键 → 高级 → 应用选择默认模式」修改）· 在「设置 → 快捷键 → 动作快捷键 → 区域操作」改绑
 
