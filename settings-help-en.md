@@ -231,7 +231,7 @@ A selected region is not a hard prerequisite for every action: `prefix+g` requir
 
 Notes:
 
-- When a snapshot scene has a live layout (its in-memory scene), `show_regions`, `fullscreen`, `focus_region`, `split_region`, `close_window`, `collapse_region`, and `swap_regions` work like an ordinary layout (adjustments live in the in-memory scene; `prefix+r` resets to the saved snapshot); `cycle_region` still has no effect on snapshot scenes; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
+- When a snapshot scene has a live layout (its in-memory scene), `show_regions`, `fullscreen`, `focus_region`, `split_region`, `close_window`, `collapse_region`, and `swap_regions` work like an ordinary layout (adjustments live in the in-memory scene; `prefix+r` resets to the saved snapshot); `cycle_region` works on snapshot scenes that have a live layout; an active `prefix+o` temporary open layer can still be handled with `x` / `d`.
 - The `cycle_region` row has a "Window picker mode" dropdown (`[hotkey] cycle_region_mode`, default `grid`; "Grid" / "Sequential"); the `cycle_timeout_ms` field only appears in sequential mode. Both modes share the same candidate filtering and MRU ordering; the grid panel's auto-close time shares `layout_list_timeout_ms` with `prefix+w`.
 - Periodic reclamation is driven by `region_cleanup_interval_ms` (default 1000 ms): regions whose windows are dead are always reclaimed; a minimized split child is merged when its root subtree still has a normal window; minimizing an entire lone top-level region does not trigger reclamation.
 

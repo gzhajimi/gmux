@@ -10,7 +10,7 @@ title: prefix+f — 切换区域窗口
 
 `prefix+f` 把选中 region 的当前应用的某个窗口拉到这个 region 来。默认是**网格模式**：弹出缩略图网格供你挑选；设为**顺序模式**后，保留「下一个窗口」的连按循环。
 
-> **快照场景**：此动作在快照场景仍不生效（快照场景不支持 `cycle_region`，只写日志）；其它区域操作在快照场景有 live layout 时可用，详见[保存快照](save-layout-zh.md)。
+> **快照场景**：快照场景有 live layout 时此动作可用——候选是目标 region 的 app 当前窗口（减去其它 region 已占用的窗口），轮换只改内存现场，按 `prefix+r` 重置回快照存档；没有 live layout 时静默跳过。临时平铺场景同样可用（`prefix+a` 已把该 app 全部窗口平铺时没有剩余候选，会静默跳过）。详见[保存快照](save-layout-zh.md)。
 
 > 默认 chord：`f` · 配置项：`cycle_region` · 在「设置 → 快捷键 → 区域操作」改
 
@@ -146,8 +146,8 @@ title: prefix+f — 切换区域窗口
 
 | 情况 | 行为 |
 |---|---|
-| 当前是快照场景 | 静默（快照场景不支持 `cycle_region`，只写日志） |
-| 当前是临时平铺场景（`prefix+a` / `prefix+t` 打开） | 静默跳过；临时场景不支持 `cycle_region` |
+| 当前是快照场景但还没有 live layout | 静默（只写日志） |
+| 当前是临时平铺场景且没有剩余候选（例如 `prefix+a` 已平铺该 app 全部窗口）或无法解析 region 的 app | 静默跳过 |
 | macOS 有 tile 任务在运行 | 静默跳过（所有区域操作都被门控） |
 | 当前没有可用布局 / 当前场景没有编译绑定 | 静默 |
 | 目标 region 在 live 布局和编译 region 里都找不到 | 静默 |

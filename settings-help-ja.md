@@ -231,7 +231,7 @@ prefix を押した後にバインディング key を入力すると対応す�
 
 補足:
 
-- スナップショットシーンに live レイアウトがある場合、`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` は通常のレイアウトと同様に使えます（調整はメモリ内の live レイアウトに残り、`prefix+r` で保存済みスナップショットに戻ります）。`cycle_region` はスナップショットシーンでは引き続き効果ありません。`prefix+o` の一時レイヤーは `x` / `d` で扱えます。
+- スナップショットシーンに live レイアウトがある場合、`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` は通常のレイアウトと同様に使えます（調整はメモリ内の live レイアウトに残り、`prefix+r` で保存済みスナップショットに戻ります）。`cycle_region` は live レイアウトのあるスナップショットシーンで使えます。`prefix+o` の一時レイヤーは `x` / `d` で扱えます。
 - `cycle_region` 行に「ウィンドウ選択モード」ドロップダウン（`[hotkey] cycle_region_mode`、既定 `grid`、「グリッド (grid)」/「順次 (sequential)」）があり、`cycle_timeout_ms` の入力欄は順次モードのときだけ表示されます。両モードは同じ候補ウィンドウ絞り込みと MRU 順を共有します。グリッドパネルの自動クローズ時間は `prefix+w` と `layout_list_timeout_ms` を共有します。
 - 周期的な回収は `region_cleanup_interval_ms`（既定 1000 ms）で駆動されます：ウィンドウが死亡した region は必ず回収、split 子のウィンドウが最小化され同根サブツリーに通常ウィンドウが残る場合は統合回収、単独のトップレベル region 全体の最小化では回収されません。
 

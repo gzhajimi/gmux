@@ -231,7 +231,7 @@ gmux 是一个 **prefix + chord** 系统：先按 prefix 进入「等待第二�
 
 补充要点：
 
-- 快照场景有 live layout（现场）时，`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` 和普通布局一样可用（调整留在内存现场，`prefix+r` 按快照存档重置）；`cycle_region` 在快照场景仍不生效；`prefix+o` 的临时打开层仍可用 `x` / `d` 处理。
+- 快照场景有 live layout（现场）时，`show_regions`、`fullscreen`、`focus_region`、`split_region`、`close_window`、`collapse_region`、`swap_regions` 和普通布局一样可用（调整留在内存现场，`prefix+r` 按快照存档重置）；`cycle_region` 在快照场景有 live layout 时同样可用；`prefix+o` 的临时打开层仍可用 `x` / `d` 处理。
 - `cycle_region` 行有「窗口选择模式」下拉（`[hotkey] cycle_region_mode`，默认 `grid`；「网格 (grid)」/「顺序 (sequential)」），`cycle_timeout_ms` 输入框只在顺序模式下显示。两种模式共用同一套候选窗口筛选与 MRU 排序；网格面板的自动关闭时间与 `prefix+w` 共用 `layout_list_timeout_ms`。
 - 周期回收由 `region_cleanup_interval_ms`（默认 1000 ms）驱动：窗口已关闭的 region 总是回收；split 子区窗口最小化且同根子树仍有正常窗口时合并回收；单独顶层的整屏最小化不会触发回收。
 

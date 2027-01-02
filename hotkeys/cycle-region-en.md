@@ -10,7 +10,7 @@ title: prefix+f — Pick a region window
 
 `prefix+f` brings one of the selected region's current app's windows into that region. The default is **grid mode**: a thumbnail grid pops up for you to pick from; set **sequential mode** to keep the press-to-cycle "next window" behavior.
 
-> **Snapshot scenes:** this action still has no effect on a snapshot scene (snapshot scenes do not support `cycle_region`; log only); other region actions work when the snapshot scene has a live layout, see [Save a snapshot](save-layout-en.md).
+> **Snapshot scenes:** this action works on a snapshot scene that has a live layout — candidates are the target region app's current windows minus windows already placed in other regions; cycling only changes the live layout, and `prefix+r` resets back to the snapshot archive. Without a live layout it is skipped silently. Temporary tile scenes work the same way (after `prefix+a` has tiled every window of the app there are no leftover candidates, so it skips silently). See [Save a snapshot](save-layout-en.md).
 
 > Default chord: `f` · Config key: `cycle_region` · Change in Settings → Hotkey → Region operations
 
@@ -146,8 +146,8 @@ Unless noted, the conditions below are the same for grid mode and sequential mod
 
 | Situation | Behavior |
 |---|---|
-| Current scene is a snapshot | Silent (snapshot scenes do not support `cycle_region`; log only) |
-| Current scene is a temporary tile scene (opened with `prefix+a` / `prefix+t`) | Silent skip; temporary scenes do not support `cycle_region` |
+| Current scene is a snapshot without a live layout | Silent (log only) |
+| Current scene is a temporary tile scene with no leftover candidates (e.g. `prefix+a` already tiled all of the app's windows) or an unresolvable region app | Silent skip |
 | A macOS tile job is running | Silent skip (all region actions are gated) |
 | No layout currently available / current scene has no compiled binding | Silent |
 | Target region is found in neither the live layout nor the compiled regions | Silent |

@@ -22,11 +22,13 @@ After `prefix+t`, you have about **1 second** to choose the count:
 |---|---|
 | Digit `1`–`9` | Tiles that many windows immediately |
 | `0` | Tiles 10 windows immediately |
+| `a` | Tiles every window in the `prefix+a` panel immediately |
 | `Enter` | Tiles the default count immediately |
 | `Esc` | Cancels; the key is swallowed and neither switches desktops nor tiles |
 | Any other key | Cancels (exceptions below) and likewise neither switches desktops nor tiles; on Windows the key passes through to the foreground window, while on macOS mapped keys are swallowed instead |
 | Nothing (after ~1 second) | Tiles the default count |
 
+- `a` ignores the count and does not pick windows by recency: the window set is every window listed in the `prefix+a` panel (including minimized ones). The grid is still chosen from the window count, extrapolating the same formula beyond 12 windows. On Windows, windows gmux cannot move (e.g. elevated ones) still count in the set and leave their cell empty.
 - The count is a single digit; pressing it runs the tiling right away, with no Enter needed.
 - If you ask for more windows than there are candidates, it tiles whatever is available.
 - On Windows, pressing a modifier key by itself (Ctrl / Shift / Alt / Win, etc.) passes through without cancelling, and the count window keeps waiting; on macOS, keys that have no chord mapping (arrows, F-keys, modifiers, etc.) are swallowed and ignored, and the count window keeps running until timeout or the next mapped key.
